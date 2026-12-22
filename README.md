@@ -1,0 +1,10 @@
+# World Darts Championship 2026/27 results
+
+Static page showing results from the PDC World Darts Championship.
+
+Results are fetched in the browser from the
+[Wikipedia article](https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship)
+and refreshed every five minutes. `snapshot.js` is a saved copy used if that fails.
+
+Match data is from Wikipedia contributors, under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

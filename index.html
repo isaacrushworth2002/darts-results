@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Darts Championship 2026/27 results</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --muted: #777; --accent: #0a7d3c; }
+  @media (prefers-color-scheme: dark) { :root { --muted: #999; --accent: #4cd484; } }
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  p, footer { color: var(--muted); font-size: .875rem; }
+  summary { font-size: 1.1rem; font-weight: 600; padding: .75rem 0; cursor: pointer; border-top: 1px solid var(--line); }
+  summary span { font-weight: 400; font-size: .875rem; color: var(--muted); }
+  h2 { font-size: .8rem; color: var(--muted); margin: .75rem 0 .25rem; }
+  ul { list-style: none; margin: 0 0 .5rem; padding: 0; }
+  li { display: grid; grid-template-columns: 1fr 5.5rem 1fr; gap: .5rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  li > :first-child { text-align: right; }
+  .score { text-align: center; font-variant-numeric: tabular-nums; }
+  .winner { font-weight: 700; color: var(--accent); }
+  .pending .score { font-size: .75rem; color: var(--muted); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<h1>World Darts Championship 2026/27</h1>
+<p>PDC, Alexandra Palace, 11 December 2026 to 3 January 2027</p>
+<p id="status" role="status">Loading latest results...</p>
+<main id="results"></main>
+<noscript>This page needs JavaScript to show the results.</noscript>
+<footer>
+  <p>Source: <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship">Wikipedia, 2027 PDC World Darts Championship</a>
+  (<a href="https://en.wikipedia.org/w/index.php?title=2027_PDC_World_Darts_Championship&amp;action=history">contributors</a>),
+  text available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+  Reformatted here. Unofficial site, not affiliated with the PDC.</p>
+</footer>
+<script src="snapshot.js"></script>
+<script src="parse.js"></script>
+<script>
+(function () {
+  var API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main' +
+    '&titles=2027_PDC_World_Darts_Championship&format=json&formatversion=2&origin=*';
+  var ROUNDS = [['1', 'Round 1'], ['2', 'Round 2'], ['3', 'Round 3'], ['4', 'Round 4'],
+    ['QF', 'Quarter-finals'], ['SF', 'Semi-finals'], ['F', 'Final']];
+  var opened = {};
+
+  function el(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function when(iso) {
+    return new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/London' }) + ' UK time';
+  }
+
+  function played(list) {
+    return list.filter(function (m) { return m.score; }).length;
+  }
+
+  function matchRow(m) {
+    var li = el('li', '', m.score ? '' : 'pending');
+    var day = Date.parse(m.date.replace(/^\w+, /, ''));
+    var label = m.score ? m.score[0] + '-' + m.score[1]
+      : day + 864e5 < Date.now() ? 'Awaiting result' : 'Upcoming';
+    li.append(
+      el('span', m.p1 || 'TBC', m.score && m.score[0] > m.score[1] ? 'winner' : ''),
+      el('span', label, 'score'),
+      el('span', m.p2 || 'TBC', m.score && m.score[1] > m.score[0] ? 'winner' : ''));
+    return li;
+  }
+
+  function render(matches) {
+    var main = document.getElementById('results');
+    var current = ROUNDS.findIndex(function (r) {
+      return matches.some(function (m) { return m.round === r[0] && !m.score; });
+    });
+    if (current < 0) current = ROUNDS.length - 1;
+    main.textContent = '';
+    ROUNDS.forEach(function (r, i) {
+      var list = matches.filter(function (m) { return m.round === r[0]; });
+      if (!list.length) return;
+      var details = el('details');
+      details.open = r[0] in opened ? opened[r[0]] : i === current;
+      var summary = el('summary', r[1] + ' ');
+      summary.append(el('span', played(list) + ' of ' + list.length + ' played'));
+      summary.addEventListener('click', function () { opened[r[0]] = !details.open; });
+      details.append(summary);
+      var date, ul;
+      list.forEach(function (m) {
+        if (m.date !== date) {
+          date = m.date;
+          ul = el('ul');
+          details.append(el('h2', date), ul);
+        }
+        ul.append(matchRow(m));
+      });
+      main.append(details);
+    });
+  }
+
+  var shown = SNAPSHOT;
+  var live = false;
+
+  function setStatus(text) {
+    document.getElementById('status').textContent = text;
+  }
+
+  function refresh() {
+    fetch(API, { cache: 'no-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var rev = data.query.pages[0].revisions[0];
+        var matches = parseMatches(rev.slots.main.content);
+        // guards against a changed page layout or a blanked article
+        if (matches.length !== SNAPSHOT.matches.length || played(matches) < played(SNAPSHOT.matches)) {
+          throw new Error('unexpected page content');
+        }
+        shown = { updated: rev.timestamp, matches: matches };
+        live = true;
+        render(matches);
+        setStatus('Live from Wikipedia. Source last edited ' + when(rev.timestamp) + ', checked ' + when(Date.now()) + '.');
+      })
+      .catch(function () {
+        setStatus((live ? 'Could not refresh. Showing results' : 'Live update unavailable. Showing a saved snapshot') +
+          ' from the source as last edited ' + when(shown.updated) + '.');
+      });
+  }
+
+  render(SNAPSHOT.matches);
+  refresh();
+  setInterval(refresh, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
