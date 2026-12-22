@@ -5,28 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World Darts Championship 2026/27 results</title>
 <style>
-  :root { color-scheme: light dark; --line: #8884; --muted: #777; --accent: #0a7d3c; }
-  @media (prefers-color-scheme: dark) { :root { --muted: #999; --accent: #4cd484; } }
-  body { font: 16px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+  :root { color-scheme: light dark; --bg: #fff; --line: #8886; --muted: #666; --accent: #0a7d3c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --muted: #aaa; --accent: #4cd484; } }
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: .75rem; background: var(--bg); }
   h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
-  p, footer { color: var(--muted); font-size: .875rem; }
-  summary { font-size: 1.1rem; font-weight: 600; padding: .75rem 0; cursor: pointer; border-top: 1px solid var(--line); }
-  summary span { font-weight: 400; font-size: .875rem; color: var(--muted); }
-  h2 { font-size: .8rem; color: var(--muted); margin: .75rem 0 .25rem; }
-  ul { list-style: none; margin: 0 0 .5rem; padding: 0; }
-  li { display: grid; grid-template-columns: 1fr 5.5rem 1fr; gap: .5rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  li > :first-child { text-align: right; }
-  .score { text-align: center; font-variant-numeric: tabular-nums; }
-  .winner { font-weight: 700; color: var(--accent); }
-  .pending .score { font-size: .75rem; color: var(--muted); }
+  p, footer { color: var(--muted); font-size: .875rem; margin: .25rem 0; }
   a { color: inherit; }
+  #results { overflow: auto; max-height: 85vh; max-height: 85dvh; border: 1px solid var(--line); border-radius: 6px; margin: .5rem 0; }
+  .bracket { --col: 12.5rem; --gap: .75rem; width: max-content; margin: 0 auto; }
+  .labels, .columns { display: flex; }
+  .labels { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .labels span, .column { width: var(--col); flex: none; }
+  .labels span { padding: .35rem 0; text-align: center; font-size: .8rem; font-weight: 600; }
+  .column { display: flex; flex-direction: column; height: 132rem; }
+  .cell { flex: 1; display: flex; align-items: center; position: relative; }
+  .match { position: relative; flex: 1; min-width: 0; margin: 0 var(--gap); border: 1px solid var(--line); border-radius: 4px; padding: .1rem .35rem; font-size: .8125rem; line-height: 1.25rem; }
+  .player { display: flex; justify-content: space-between; gap: .25rem; white-space: nowrap; }
+  .player span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  .winner { font-weight: 700; color: var(--accent); }
+  .meta { font-size: .6875rem; line-height: .9rem; color: var(--muted); }
+  .pending { border-style: dashed; }
+  .tbc { color: var(--muted); }
+  /* connectors: a stub out of each match, a vertical joining each pair, a stub into the next match */
+  .left .cell::after, .right .cell::after, .in-left::before, .in-right::after { content: ""; position: absolute; top: 50%; width: var(--gap); border-top: 1px solid var(--line); }
+  .left .cell::after { right: 0; }
+  .right .cell::after { left: 0; }
+  .in-left::before { right: 100%; }
+  .in-right::after { left: 100%; }
+  .pair .cell::before { content: ""; position: absolute; height: 50%; border-left: 1px solid var(--line); }
+  .pair .cell:nth-child(odd)::before { top: 50%; }
+  .pair .cell:nth-child(even)::before { top: 0; height: calc(50% + 1px); }
+  .left.pair .cell::before { right: 0; }
+  .right.pair .cell::before { left: 0; }
 </style>
 </head>
 <body>
 <h1>World Darts Championship 2026/27</h1>
 <p>PDC, Alexandra Palace, 11 December 2026 to 3 January 2027</p>
 <p id="status" role="status">Loading latest results...</p>
-<main id="results"></main>
+<main id="results" tabindex="0" aria-label="Tournament bracket, scrolls in both directions"></main>
 <noscript>This page needs JavaScript to show the results.</noscript>
 <footer>
   <p>Source: <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship">Wikipedia, 2027 PDC World Darts Championship</a>
@@ -34,15 +51,15 @@
   text available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
   Reformatted here. Unofficial site, not affiliated with the PDC.</p>
 </footer>
-<script src="snapshot.js"></script>
-<script src="parse.js"></script>
+<script src="snapshot.js?v=2"></script>
+<script src="parse.js?v=2"></script>
 <script>
 (function () {
   var API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main' +
     '&titles=2027_PDC_World_Darts_Championship&format=json&formatversion=2&origin=*';
   var ROUNDS = [['1', 'Round 1'], ['2', 'Round 2'], ['3', 'Round 3'], ['4', 'Round 4'],
     ['QF', 'Quarter-finals'], ['SF', 'Semi-finals'], ['F', 'Final']];
-  var opened = {};
+  var main = document.getElementById('results');
 
   function el(tag, text, className) {
     var node = document.createElement(tag);
@@ -59,45 +76,60 @@
     return list.filter(function (m) { return m.score; }).length;
   }
 
-  function matchRow(m) {
-    var li = el('li', '', m.score ? '' : 'pending');
-    var day = Date.parse(m.date.replace(/^\w+, /, ''));
-    var label = m.score ? m.score[0] + '-' + m.score[1]
-      : day + 864e5 < Date.now() ? 'Awaiting result' : 'Upcoming';
-    li.append(
-      el('span', m.p1 || 'TBC', m.score && m.score[0] > m.score[1] ? 'winner' : ''),
-      el('span', label, 'score'),
-      el('span', m.p2 || 'TBC', m.score && m.score[1] > m.score[0] ? 'winner' : ''));
-    return li;
+  function playerRow(m, i) {
+    var name = i ? m.p2 : m.p1;
+    var won = m.score && m.score[i] > m.score[1 - i];
+    var row = el('div', '', 'player' + (won ? ' winner' : '') + (name ? '' : ' tbc'));
+    var label = el('span', name || 'TBC');
+    label.title = name;
+    row.append(label, el('span', m.score ? String(m.score[i]) : ''));
+    return row;
+  }
+
+  function matchBox(m) {
+    var box = el('div', '', 'match' + (m.score ? '' : ' pending'));
+    var day = Date.parse(m.day.replace(/^\w+, /, ''));
+    var state = m.score ? '' : day + 864e5 < Date.now() ? ', awaiting result' : ', upcoming';
+    box.dataset.id = m.round + '-' + m.slot;
+    box.append(playerRow(m, 0), playerRow(m, 1), el('div', m.date + state, 'meta'));
+    return box;
+  }
+
+  // side is 'left', 'right' or '' for the final
+  function column(matches, round, side) {
+    var list = matches.filter(function (m) { return m.round === ROUNDS[round][0]; });
+    if (side) list = side === 'left' ? list.slice(0, list.length / 2) : list.slice(list.length / 2);
+    var col = el('div', '', 'column ' + side + (side && list.length > 1 ? ' pair' : ''));
+    list.forEach(function (m) {
+      var cell = el('div', '', 'cell');
+      var box = matchBox(m);
+      if (round && side !== 'right') box.classList.add('in-left');
+      if (round && side !== 'left') box.classList.add('in-right');
+      cell.append(box);
+      col.append(cell);
+    });
+    return col;
   }
 
   function render(matches) {
-    var main = document.getElementById('results');
-    var current = ROUNDS.findIndex(function (r) {
-      return matches.some(function (m) { return m.round === r[0] && !m.score; });
+    var left = main.scrollLeft, top = main.scrollTop;
+    var bracket = el('div', '', 'bracket'), labels = el('div', '', 'labels'), columns = el('div', '', 'columns');
+    [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0].forEach(function (round, i) {
+      labels.append(el('span', ROUNDS[round][1]));
+      columns.append(column(matches, round, i < 6 ? 'left' : i > 6 ? 'right' : ''));
     });
-    if (current < 0) current = ROUNDS.length - 1;
-    main.textContent = '';
-    ROUNDS.forEach(function (r, i) {
-      var list = matches.filter(function (m) { return m.round === r[0]; });
-      if (!list.length) return;
-      var details = el('details');
-      details.open = r[0] in opened ? opened[r[0]] : i === current;
-      var summary = el('summary', r[1] + ' ');
-      summary.append(el('span', played(list) + ' of ' + list.length + ' played'));
-      summary.addEventListener('click', function () { opened[r[0]] = !details.open; });
-      details.append(summary);
-      var date, ul;
-      list.forEach(function (m) {
-        if (m.date !== date) {
-          date = m.date;
-          ul = el('ul');
-          details.append(el('h2', date), ul);
-        }
-        ul.append(matchRow(m));
-      });
-      main.append(details);
-    });
+    bracket.append(labels, columns);
+    main.replaceChildren(bracket);
+    main.scrollLeft = left;
+    main.scrollTop = top;
+  }
+
+  // on narrow screens, start at the round being played
+  function start() {
+    var current = SNAPSHOT.matches.find(function (m) { return !m.score; });
+    if (!current || window.innerWidth >= 700) return;
+    var round = ROUNDS.findIndex(function (r) { return r[0] === current.round; });
+    main.scrollLeft = main.querySelectorAll('.column')[round].offsetLeft - main.querySelector('.column').offsetLeft;
   }
 
   var shown = SNAPSHOT;
@@ -125,13 +157,15 @@
         render(matches);
         setStatus('Live from Wikipedia. Source last edited ' + when(rev.timestamp) + ', checked ' + when(Date.now()) + '.');
       })
-      .catch(function () {
+      .catch(function (err) {
+        console.warn(err);
         setStatus((live ? 'Could not refresh. Showing results' : 'Live update unavailable. Showing a saved snapshot') +
           ' from the source as last edited ' + when(shown.updated) + '.');
       });
   }
 
   render(SNAPSHOT.matches);
+  start();
   refresh();
   setInterval(refresh, 5 * 60 * 1000);
 })();

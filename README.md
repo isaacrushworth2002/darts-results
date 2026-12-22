@@ -1,6 +1,6 @@
 # World Darts Championship 2026/27 results
 
-Static page showing results from the PDC World Darts Championship.
+Static page showing the PDC World Darts Championship as a two-sided bracket.
 
 Results are fetched in the browser from the
 [Wikipedia article](https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship)
