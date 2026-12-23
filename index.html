@@ -32,6 +32,25 @@
   .right .cell::after { left: 0; }
   .in-left::before { right: 100%; }
   .in-right::after { left: 100%; }
+  nav { display: flex; gap: .25rem; margin-top: .5rem; border-bottom: 1px solid var(--line); }
+  nav a { padding: .4rem .9rem; text-decoration: none; border-bottom: 3px solid transparent; }
+  nav a[aria-current] { font-weight: 700; border-bottom-color: var(--accent); }
+  .adam { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted #c77700 2px; text-underline-offset: 3px; }
+  .adam::before { content: "\2605\00a0"; color: #c77700; font-size: .75em; }
+  .photo { object-fit: cover; object-position: top; border-radius: 6px; background: var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
+  .credit { font-size: .6875rem; color: var(--muted); }
+  #popover { position: fixed; z-index: 10; box-sizing: border-box; width: min(20rem, 100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; display: flex; gap: .75rem; padding: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px #0006; font-size: .8125rem; }
+  #popover[hidden] { display: none; }
+  #popover .photo { width: 5.5rem; height: 7.5rem; flex: none; }
+  #popover p, .card p { margin: 0 0 .3rem; color: inherit; font-size: inherit; }
+  #popover h2 { font-size: 1rem; margin: 0; }
+  #popover .real, .card .real { color: var(--muted); }
+  #popover .credit, .card .credit { color: var(--muted); font-size: .6875rem; }
+  #view-adams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: .75rem; margin: .75rem 0; }
+  #view-adams[hidden] { display: none; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: .75rem; font-size: .875rem; }
+  .card .photo { width: 100%; aspect-ratio: 3 / 4; margin-bottom: .5rem; }
+  .card h2 { margin: 0; font-size: 1.25rem; }
   .pair .cell::before { content: ""; position: absolute; height: 50%; border-left: 1px solid var(--line); }
   .pair .cell:nth-child(odd)::before { top: 50%; }
   .pair .cell:nth-child(even)::before { top: 0; height: calc(50% + 1px); }
@@ -43,7 +62,15 @@
 <h1>World Darts Championship 2026/27</h1>
 <p>PDC, Alexandra Palace, 11 December 2026 to 3 January 2027</p>
 <p id="status" role="status">Loading latest results...</p>
-<main id="results" tabindex="0" aria-label="Tournament bracket, scrolls in both directions"></main>
+<nav aria-label="Views">
+  <a href="#bracket" id="tab-bracket">Bracket</a>
+  <a href="#adams" id="tab-adams">Adams</a>
+</nav>
+<main>
+  <div id="view-bracket"><div id="results" tabindex="0" aria-label="Tournament bracket, scrolls in both directions"></div></div>
+  <section id="view-adams" aria-label="Adams" hidden></section>
+</main>
+<div id="popover" role="dialog" aria-labelledby="popover-name" hidden></div>
 <noscript>This page needs JavaScript to show the results.</noscript>
 <footer>
   <p>Source: <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship">Wikipedia, 2027 PDC World Darts Championship</a>
@@ -51,8 +78,9 @@
   text available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
   Reformatted here. Unofficial site, not affiliated with the PDC.</p>
 </footer>
-<script src="snapshot.js?v=2"></script>
-<script src="parse.js?v=2"></script>
+<script src="snapshot.js?v=3"></script>
+<script src="parse.js?v=3"></script>
+<script src="adams.js?v=3"></script>
 <script>
 (function () {
   var API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main' +
@@ -80,8 +108,20 @@
     var name = i ? m.p2 : m.p1;
     var won = m.score && m.score[i] > m.score[1 - i];
     var row = el('div', '', 'player' + (won ? ' winner' : '') + (name ? '' : ' tbc'));
-    var label = el('span', name || 'TBC');
-    label.title = name;
+    var adam = findAdam(name);
+    var label = el('span', adam ? '' : name || 'TBC');
+    if (adam) {
+      // the nickname replaces the real name on screen only; the match data keeps real names
+      var button = el('button', adam.nickname, 'adam');
+      button.type = 'button';
+      button.dataset.key = m.round + '-' + m.slot + '-' + i;
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-expanded', 'false');
+      wire(button, adam);
+      label.append(button);
+    } else {
+      label.title = name;
+    }
     row.append(label, el('span', m.score ? String(m.score[i]) : ''));
     return row;
   }
@@ -112,7 +152,11 @@
   }
 
   function render(matches) {
+    var visible = !view.hidden;
     var left = main.scrollLeft, top = main.scrollTop;
+    var focused = main.contains(document.activeElement) && document.activeElement.dataset.key;
+    var open = anchor && anchor.dataset.key;
+    close();
     var bracket = el('div', '', 'bracket'), labels = el('div', '', 'labels'), columns = el('div', '', 'columns');
     [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0].forEach(function (round, i) {
       labels.append(el('span', ROUNDS[round][1]));
@@ -120,8 +164,161 @@
     });
     bracket.append(labels, columns);
     main.replaceChildren(bracket);
-    main.scrollLeft = left;
-    main.scrollTop = top;
+    if (visible) {
+      main.scrollLeft = left;
+      main.scrollTop = top;
+    }
+    var again = (focused || open) && main.querySelector('[data-key="' + (focused || open) + '"]');
+    if (again && focused) again.focus({ preventScroll: true });
+    if (again && open) again.click();
+    else close();
+    renderAdams(matches);
+  }
+
+  function normalise(name) {
+    return name.replace(/\s*\([^)]*\)$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  function findAdam(name) {
+    return name && ADAMS.find(function (a) { return normalise(a.name) === normalise(name); });
+  }
+
+  function photo(adam) {
+    if (!adam.image) return el('div', 'No photo', 'photo');
+    var img = el('img', '', 'photo');
+    img.src = adam.image;
+    img.alt = adam.name;
+    return img;
+  }
+
+  function link(text, href) {
+    var a = el('a', text);
+    a.href = href;
+    return a;
+  }
+
+  function details(adam, id) {
+    var box = el('div');
+    var heading = el('h2', adam.nickname);
+    if (id) heading.id = id;
+    box.append(heading, el('p', adam.name, 'real'));
+    adam.profile.forEach(function (line) { box.append(el('p', line)); });
+    if (adam.image) {
+      var credit = el('p', 'Photo: ', 'credit');
+      credit.append(link(adam.credit.author, adam.credit.source), ', ', link(adam.credit.licence, adam.credit.licenceUrl), ', ' + adam.credit.changes);
+      box.append(credit);
+    }
+    return box;
+  }
+
+  function progress(adam, matches) {
+    var theirs = matches.filter(function (m) { return findAdam(m.p1) === adam || findAdam(m.p2) === adam; });
+    var m = theirs[theirs.length - 1];
+    if (!m) return '';
+    var i = findAdam(m.p1) === adam ? 0 : 1;
+    var other = i ? m.p1 : m.p2;
+    var rival = findAdam(other) ? findAdam(other).nickname : other || 'TBC';
+    var round = ROUNDS.find(function (r) { return r[0] === m.round; })[1];
+    if (!m.score) return round + ': plays ' + rival;
+    var result = m.score[i] + '-' + m.score[1 - i];
+    if (m.score[i] < m.score[1 - i]) return 'Out in ' + round + ', beaten ' + result + ' by ' + rival;
+    return m.round === 'F' ? 'World champion, ' + result + ' against ' + rival : 'Won ' + round + ' ' + result + ' against ' + rival;
+  }
+
+  function renderAdams(matches) {
+    var section = document.getElementById('view-adams');
+    // only rebuild when something changed, so a refresh does not disturb the reader
+    var state = ADAMS.map(function (a) { return progress(a, matches); });
+    if (section.dataset.state === JSON.stringify(state)) return;
+    section.dataset.state = JSON.stringify(state);
+    section.replaceChildren.apply(section, ADAMS.map(function (adam, i) {
+      var card = el('article', '', 'card'), text = details(adam);
+      if (state[i]) text.insertBefore(el('p', state[i], 'progress'), text.querySelector('.credit'));
+      card.append(photo(adam), text);
+      return card;
+    }));
+  }
+
+  var popover = document.getElementById('popover');
+  var anchor = null, timer;
+
+  function place() {
+    if (!anchor) return;
+    var a = anchor.getBoundingClientRect(), box = main.getBoundingClientRect();
+    if (a.bottom < box.top || a.top > box.bottom || a.right < box.left || a.left > box.right) return close();
+    var width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+    var w = popover.offsetWidth, h = popover.offsetHeight;
+    var y = a.bottom + 6;
+    if (y + h > height - 8) y = a.top - h - 6;
+    popover.style.left = Math.max(8, Math.min(a.left, width - w - 8)) + 'px';
+    popover.style.top = Math.max(8, Math.min(y, height - h - 8)) + 'px';
+  }
+
+  function show(button, adam) {
+    clearTimeout(timer);
+    if (anchor === button) return;
+    close();
+    anchor = button;
+    button.setAttribute('aria-expanded', 'true');
+    popover.replaceChildren(photo(adam), details(adam, 'popover-name'));
+    popover.hidden = false;
+    var img = popover.querySelector('img');
+    if (img) img.addEventListener('load', place);
+    place();
+  }
+
+  function close() {
+    clearTimeout(timer);
+    if (anchor) anchor.setAttribute('aria-expanded', 'false');
+    anchor = null;
+    popover.hidden = true;
+  }
+
+  function closeSoon(e) {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    timer = setTimeout(close, 250);
+  }
+
+  function wire(button, adam) {
+    button.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(button, adam); });
+    button.addEventListener('pointerleave', closeSoon);
+    button.addEventListener('focus', function () { show(button, adam); });
+    button.addEventListener('click', function () { show(button, adam); });
+    button.addEventListener('blur', function (e) {
+      if (e.relatedTarget && !popover.contains(e.relatedTarget)) close();
+    });
+  }
+
+  popover.addEventListener('pointerenter', function () { clearTimeout(timer); });
+  popover.addEventListener('pointerleave', closeSoon);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  document.addEventListener('pointerdown', function (e) {
+    if (anchor && !anchor.contains(e.target) && !popover.contains(e.target)) close();
+  });
+  addEventListener('scroll', function (e) { if (e.target !== popover) place(); }, true);
+  addEventListener('resize', place);
+
+  var view = document.getElementById('view-bracket');
+  var saved;
+
+  function route() {
+    var adams = location.hash === '#adams';
+    close();
+    if (adams && !view.hidden && saved) saved = [main.scrollLeft, main.scrollTop];
+    var wasHidden = view.hidden;
+    view.hidden = adams;
+    document.getElementById('view-adams').hidden = !adams;
+    document.getElementById(adams ? 'tab-adams' : 'tab-bracket').setAttribute('aria-current', 'page');
+    document.getElementById(adams ? 'tab-bracket' : 'tab-adams').removeAttribute('aria-current');
+    if (adams) return;
+    if (!saved) {
+      start();
+      saved = [main.scrollLeft, main.scrollTop];
+    } else if (wasHidden) {
+      main.scrollLeft = saved[0];
+      main.scrollTop = saved[1];
+    }
   }
 
   // on narrow screens, start at the round being played
@@ -165,7 +362,8 @@
   }
 
   render(SNAPSHOT.matches);
-  start();
+  route();
+  addEventListener('hashchange', route);
   refresh();
   setInterval(refresh, 5 * 60 * 1000);
 })();

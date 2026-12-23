@@ -6,5 +6,8 @@ Results are fetched in the browser from the
 [Wikipedia article](https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship)
 and refreshed every five minutes. `snapshot.js` is a saved copy used if that fails.
 
+To add an Adam, add one entry to `adams.js` and one freely licensed photo to `images/`,
+keeping the photo's author and licence in the entry.
+
 Match data is from Wikipedia contributors, under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
