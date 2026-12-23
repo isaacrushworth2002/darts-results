@@ -11,3 +11,5 @@
 | `images/crack-head-adam.jpg` | DARTS NOW | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peter_Wright_2025.png) | resized, saved as JPEG |
 | `images/confused-adam.jpg` | Sandro Halank, Wikimedia Commons | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2026-03-26_Premier_League_Darts_%E2%80%93_Night_8_%E2%80%93_Berlin_2026_by_Sandro_Halank%E2%80%93102.jpg) | resized |
 | `images/final-boss.jpg` | Sandro Halank, Wikimedia Commons | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2026-03-26_Premier_League_Darts_%E2%80%93_Night_8_%E2%80%93_Berlin_2026_by_Sandro_Halank%E2%80%93168.jpg) | resized |
+
+The display font, `fonts/Anton-Regular.ttf`, is [Anton](https://github.com/googlefonts/AntonFont) by The Anton Project Authors, under the [SIL Open Font License 1.1](fonts/OFL.txt).

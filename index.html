@@ -3,132 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>World Darts Championship 2026/27 results</title>
+<title>The Adams vs The Final Boss | World Darts Championship 2026/27</title>
 <style>
-  :root { color-scheme: light dark; --bg: #fff; --line: #8886; --muted: #666; --accent: #0a7d3c; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --muted: #aaa; --accent: #4cd484; } }
-  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: .75rem; background: var(--bg); }
-  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
-  p { color: var(--muted); font-size: .875rem; margin: .25rem 0; }
+  @font-face { font-family: Anton; src: url(fonts/Anton-Regular.ttf) format("truetype"); font-display: swap; }
+  :root { color-scheme: dark; --bg: #0b0718; --panel: #171030; --line: #8f7ee066; --muted: #b9aee0; --gold: #ffd500; --red: #e0142f; --win: #4dff9e; --poster: Anton, Impact, "Arial Narrow", sans-serif; }
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: .5rem .75rem; color: #fff; background: var(--bg) radial-gradient(ellipse at 50% 0, #3b1d6e, var(--bg) 60%) fixed; }
+  h1, h2, .labels b, nav a, .vs, .verdict, .hp b, .name, .stamp { font-family: var(--poster); font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
+  p { color: var(--muted); font-size: .8125rem; margin: .15rem 0; }
+  header { text-align: center; }
+  h1 { font-size: clamp(1.9rem, 4.6vw, 3.1rem); line-height: 1.1; margin: 0; text-shadow: 3px 3px 0 #000, 0 0 24px #8a5cff; }
+  h1 span { display: inline-block; }
+  h1 .them { color: var(--gold); }
+  h1 .versus { color: #fff; font-size: .65em; margin: 0 .2em; }
+  h1 .him { color: #ff3b4e; }
+  #status { color: var(--gold); }
   a { color: inherit; }
-  #results { overflow: auto; max-height: 85vh; max-height: 85dvh; border: 1px solid var(--line); border-radius: 6px; margin: .5rem 0; }
+  nav { display: flex; justify-content: center; gap: .4rem; margin-top: .35rem; border-bottom: 3px solid var(--gold); }
+  nav a { padding: .25rem 1.5rem; text-decoration: none; font-size: 1.15rem; text-align: center; background: var(--panel); border: 2px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; }
+  nav a small { display: block; font: 600 .625rem/1.2 system-ui, sans-serif; letter-spacing: .18em; color: var(--muted); }
+  nav a[aria-current] { background: var(--gold); border-color: var(--gold); color: #111; }
+  nav a[aria-current] small { color: #111; }
+
+  /* bracket */
+  #results { overflow: auto; max-height: 85vh; max-height: 85dvh; border: 2px solid var(--line); border-radius: 8px; margin: .5rem 0; background: #100a22; }
   .bracket { --col: 17rem; --gap: .75rem; width: max-content; margin: 0 auto; }
   .labels, .columns { display: flex; }
-  .labels { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .labels { position: sticky; top: 0; z-index: 1; background: #100a22; border-bottom: 3px solid var(--gold); }
   .labels span, .column { width: var(--col); flex: none; }
-  .labels span { padding: .35rem 0; text-align: center; font-size: .8rem; font-weight: 600; }
+  .labels span { padding: .3rem 0; text-align: center; font-size: .6875rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #ff7a88; }
+  .labels b { display: block; font-size: 1.05rem; letter-spacing: .05em; color: var(--gold); }
   .column { display: flex; flex-direction: column; height: 150rem; }
   .cell { flex: 1; display: flex; align-items: center; position: relative; }
-  .match { position: relative; flex: 1; min-width: 0; margin: 0 var(--gap); border: 1px solid var(--line); border-radius: 4px; padding: .1rem .35rem; font-size: .8125rem; line-height: 1.25rem; }
+  .match { position: relative; flex: 1; min-width: 0; margin: 0 var(--gap); background: var(--panel); border: 1px solid #8f7ee0; border-radius: 4px; padding: .1rem .35rem; font-size: .8125rem; line-height: 1.25rem; }
+  .match[data-id="F-0"] { border: 3px solid var(--gold); box-shadow: 0 0 24px #ffd500aa; }
   .player { display: flex; justify-content: space-between; gap: .25rem; white-space: nowrap; }
   .player span:first-child { overflow: hidden; text-overflow: ellipsis; }
-  .winner { font-weight: 700; color: var(--accent); }
+  .winner { font-weight: 700; color: var(--win); }
   .meta { font-size: .6875rem; line-height: .9rem; color: var(--muted); }
   .pending { border-style: dashed; }
   .tbc { color: var(--muted); }
   /* connectors: a stub out of each match, a vertical joining each pair, a stub into the next match */
-  .left .cell::after, .right .cell::after, .in-left::before, .in-right::after { content: ""; position: absolute; top: 50%; width: var(--gap); border-top: 1px solid var(--line); }
+  .left .cell::after, .right .cell::after, .in-left::before, .in-right::after { content: ""; position: absolute; top: 50%; width: var(--gap); border-top: 1px solid #8f7ee0; }
   .left .cell::after { right: 0; }
   .right .cell::after { left: 0; }
   .in-left::before { right: 100%; }
   .in-right::after { left: 100%; }
-  nav { display: flex; gap: .25rem; margin-top: .5rem; border-bottom: 1px solid var(--line); }
-  nav a { padding: .4rem .9rem; text-decoration: none; border-bottom: 3px solid transparent; }
-  nav a[aria-current] { font-weight: 700; border-bottom-color: var(--accent); }
+  .pair .cell::before { content: ""; position: absolute; height: 50%; border-left: 1px solid #8f7ee0; }
+  .pair .cell:nth-child(odd)::before { top: 50%; }
+  .pair .cell:nth-child(even)::before { top: 0; height: calc(50% + 1px); }
+  .left.pair .cell::before { right: 0; }
+  .right.pair .cell::before { left: 0; }
   /* Adams and the boss fill their whole row: solid while still in, striped and struck through once out */
   .adam { display: flex; align-items: center; gap: .35rem; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
   .player.marked { align-items: center; min-height: 1.625rem; margin: 0 -.35rem; padding: 0 .35rem; font-size: .9375rem; font-weight: 800; background: #ffd500; color: #111; }
   .player.boss { background: #a30f22; color: #fff; box-shadow: inset 0 0 0 2px #ffcf33; }
   .face { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; object-fit: cover; object-position: top; border: 1px solid #0008; }
   .marked.winner span:last-child { background: #06632f; color: #fff; border-radius: 3px; padding: 0 .35rem; }
-  .player.marked.out { font-weight: 600; color: inherit; background: repeating-linear-gradient(135deg, #ffd50070 0 6px, #ffd50025 6px 12px); box-shadow: inset 0 0 0 2px #e0a800; }
+  .player.marked.out { font-weight: 600; color: #fff; background: repeating-linear-gradient(135deg, #ffd50060 0 6px, #ffd50020 6px 12px); box-shadow: inset 0 0 0 2px #e0a800; }
   .player.boss.out { background: repeating-linear-gradient(135deg, #a30f2266 0 6px, #a30f2222 6px 12px); box-shadow: inset 0 0 0 2px #a30f22; }
   .out .adam { text-decoration: line-through 2px; }
   .out .face { filter: grayscale(1); }
-  .photo { object-fit: cover; object-position: top; border-radius: 6px; background: var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
-  #popover { position: fixed; z-index: 10; box-sizing: border-box; width: min(20rem, 100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; display: flex; gap: .75rem; padding: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px #0006; font-size: .8125rem; }
+  .photo { object-fit: cover; object-position: top; border-radius: 6px; background: #241b47; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
+  #popover { position: fixed; z-index: 10; box-sizing: border-box; width: min(22rem, 100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; display: flex; gap: .75rem; padding: .75rem; background: #15102b; border: 3px solid var(--gold); border-radius: 8px; box-shadow: 0 6px 30px #000c; font-size: .8125rem; animation: enter .18s ease-out; }
   #popover[hidden] { display: none; }
   #popover .photo { width: 5.5rem; height: 7.5rem; flex: none; }
   #popover p { margin: 0 0 .3rem; color: inherit; font-size: inherit; }
-  #popover h2 { font-size: 1rem; margin: 0; }
-  #popover.boss { border: 3px solid #ffcf33; background: #a30f22; color: #fff; }
-  /* the Adams tab is a fighter select screen */
-  #view-adams { margin: .5rem 0; padding: .25rem .5rem .5rem; border-radius: 10px; background: #15102b radial-gradient(ellipse at top, #3b2a70, #15102b 70%); color: #fff; font-family: ui-monospace, Consolas, monospace; }
-  #view-adams h2 { margin: .25rem 0 .4rem; font-size: .9rem; letter-spacing: .2em; text-align: center; text-transform: uppercase; color: #ffd500; }
-  #view-adams h2 small { letter-spacing: 0; text-transform: none; color: #b9aee0; font-weight: 400; margin-left: .5rem; }
-  #view-adams .none { text-align: center; color: #fff; margin: .5rem 0 .75rem; }
-  .roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: .25rem; }
-  .tile { display: flex; flex-direction: column; min-width: 0; padding: 0 0 .3rem; font: inherit; font-size: .6875rem; line-height: 1.25; text-align: center; color: #fff; background: #241b47; border: 3px solid #6c58c4; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s; }
-  .tile:hover, .tile:focus-visible, .tile[aria-expanded="true"] { border-color: #ffd500; box-shadow: 0 0 0 2px #ffd500, 0 0 18px #ffd500aa; outline: none; transform: translateY(-3px); }
-  .portrait { position: relative; display: block; height: 5.2rem; margin-bottom: .25rem; }
-  .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-  .name { display: block; padding: 0 .2rem; font-size: .875rem; font-weight: 800; text-transform: uppercase; }
-  .line { display: block; padding: 0 .2rem; }
-  .line.sub { color: #b9aee0; }
-  .tile.boss { border-color: #ffcf33; background: #a30f22; }
-  .tile.boss .portrait img { filter: brightness(.55) sepia(1) hue-rotate(-50deg) saturate(3); transition: filter .2s; }
-  .tile.boss:hover .portrait img, .tile.boss:focus-visible .portrait img, .tile.boss[aria-expanded="true"] .portrait img { filter: none; }
-  .tile.boss .sub { color: #ffd9a0; }
-  /* padlock drawn in CSS on the boss slot */
-  .lock { position: absolute; top: .55rem; right: .35rem; width: 1rem; height: .75rem; border-radius: 2px; background: #ffcf33; }
-  .lock::before { content: ""; position: absolute; left: .15rem; bottom: 100%; width: .45rem; height: .35rem; border: .14rem solid #ffcf33; border-bottom: 0; border-radius: .4rem .4rem 0 0; }
-  .tile.out { border-color: #555; background: #1c1b22; color: #bbb; }
-  .tile.out .portrait img { filter: grayscale(1) brightness(.6); }
-  .tile.out .sub { color: #999; }
-  .stamp { position: absolute; top: 50%; left: 50%; padding: 0 .4rem; border: 4px solid; border-radius: 6px; font-size: 1.75rem; font-weight: 900; transform: translate(-50%, -50%) rotate(-14deg); color: #ff3b4e; background: #15102bcc; animation: slam .35s cubic-bezier(.2, 1.6, .4, 1) .15s backwards; }
-  .tile.champion { border-color: #ffd500; box-shadow: 0 0 22px #ffd500; }
-  .champion .stamp { color: #ffd500; font-size: 1rem; }
-  @keyframes slam { from { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(3); } }
-  #popover.fighter { width: min(25rem, 100% - 1rem); font-family: ui-monospace, Consolas, monospace; border: 3px solid #ffd500; background: #15102b; color: #fff; animation: enter .18s ease-out; }
-  #popover.fighter.boss { background: #a30f22; border-color: #ffcf33; }
+  #popover h2 { font-size: 1.2rem; line-height: 1.15; margin: 0 0 .4rem; color: var(--gold); }
+  #popover.boss { background: #8c0d20; }
+  #popover.fighter { width: min(25rem, 100% - 1rem); }
   #popover.fighter .photo { width: 7rem; height: 10rem; }
-  #popover.fighter h2 { margin-bottom: .4rem; text-transform: uppercase; color: #ffd500; }
   #popover.fighter p { animation: line-in .2s ease-out backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+  @media (hover: hover) { #popover.fighter { pointer-events: none; } }
   @keyframes enter { from { opacity: 0; transform: scale(.85) rotate(-2deg); } }
   @keyframes line-in { from { opacity: 0; transform: translateX(-.75rem); } }
-  @media (hover: hover) { #popover.fighter { pointer-events: none; } }
-  @media (min-width: 600px) { .roster { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+  /* the Adams tab is a versus screen: the squad, VS, the boss, then the fallen */
+  #view-adams { max-width: 82rem; margin: .4rem auto 0; }
+  .verdict { margin: 0 0 .4rem; padding: .15rem .5rem; text-align: center; font-size: 1.25rem; line-height: 1.35; color: #111; background: var(--gold); clip-path: polygon(.6rem 0, 100% 0, calc(100% - .6rem) 100%, 0 100%); }
+  .verdict.bad { background: var(--red); color: #fff; }
+  .arena { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .side { display: flex; flex-direction: column; min-width: 0; padding: .4rem; border-radius: 10px; }
+  .squad { background: linear-gradient(160deg, #2b2370, #15102b 75%); border: 2px solid #6c58c4; }
+  .vs { order: -1; }
+  .den { order: -2; background: linear-gradient(200deg, #a30f22, #2a0710 75%); border: 2px solid var(--red); }
+  .side h2, .fallen h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; text-align: center; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+  .hp { margin: .1rem 0 .4rem; }
+  .hp b { display: flex; justify-content: space-between; gap: .5rem; font-weight: 400; font-size: .9rem; }
+  .hp small { font: .75rem/1.6 system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .den .hp small { color: #ffd9a0; }
+  .bar { display: flex; gap: 3px; height: .8rem; padding: 2px; background: #000; border: 1px solid #fff8; }
+  .bar i { flex: 1; background: #333; }
+  .bar i.on { background: linear-gradient(#c6ffdd, var(--win) 45%, #0c9c50); }
+  .den .bar i.on { background: linear-gradient(#ffd0d5, #ff3b4e 45%, #a30f22); }
+  .vs { align-self: center; justify-self: center; font-size: 3rem; line-height: 1; font-style: italic; color: var(--gold); text-shadow: 3px 3px 0 var(--red), 6px 6px 0 #000; animation: pulse 1.6s ease-in-out infinite; }
+  .none { font-family: var(--poster); text-transform: uppercase; text-align: center; font-size: 1.5rem; color: #fff; margin: auto; padding: 1rem 0; }
+  .roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+  .tile { display: flex; flex-direction: column; min-width: 0; padding: 0 0 .3rem; font: inherit; font-size: .6875rem; line-height: 1.25; text-align: center; color: #fff; background: #241b47; border: 3px solid #8f7ee0; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s; }
+  .tile:hover, .tile:focus-visible, .tile[aria-expanded="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 18px #ffd500aa; outline: none; transform: translateY(-3px); }
+  .portrait { position: relative; display: block; overflow: hidden; height: 5.2rem; margin-bottom: .2rem; }
+  .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .name { display: block; padding: 0 .2rem; font-size: .9375rem; line-height: 1.2; }
+  .line { display: block; padding: 0 .2rem; }
+  .line.sub { color: var(--muted); }
+  .line.route { margin-top: .15rem; font-weight: 800; color: #ff8a96; }
+  .tile.boss { border-color: var(--gold); background: #5c0713; box-shadow: 0 0 26px #e0142faa; }
+  .tile.boss .portrait { height: 12rem; }
+  .tile.boss .name { font-size: 1.6rem; color: var(--gold); }
+  .tile.boss .line { font-size: .8125rem; }
+  .tile.boss .sub { color: #ffd9a0; }
+  .tile.boss .portrait img { filter: contrast(1.15) saturate(1.3); animation: loom 7s ease-in-out infinite alternate; transform-origin: 50% 20%; }
+  .tile.boss .portrait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#e0142f22 40%, #5c0713ee); }
+  .tile.boss:hover .portrait::after, .tile.boss:focus-visible .portrait::after { opacity: .3; }
+  /* padlock drawn in CSS on the boss */
+  .lock { position: absolute; z-index: 1; top: .9rem; right: .6rem; width: 1.4rem; height: 1.05rem; border-radius: 3px; background: var(--gold); }
+  .lock::before { content: ""; position: absolute; left: .22rem; bottom: 100%; width: .6rem; height: .5rem; border: .18rem solid var(--gold); border-bottom: 0; border-radius: .6rem .6rem 0 0; }
+  .tile.out { border-color: #666; background: #1c1b22; color: #ccc; box-shadow: none; }
+  .tile.out:hover, .tile.out:focus-visible, .tile.out[aria-expanded="true"] { border-color: var(--gold); }
+  .tile.out .portrait img { filter: grayscale(1) brightness(.6); animation: none; }
+  .tile.out .sub, .tile.out .name { color: #aaa; }
+  .stamp { position: absolute; z-index: 1; top: 50%; left: 50%; padding: 0 .4rem; border: 4px solid; border-radius: 6px; font-size: 1.75rem; line-height: 1.25; white-space: nowrap; transform: translate(-50%, -50%) rotate(-14deg); color: #ff3b4e; background: #15102bcc; animation: slam .35s cubic-bezier(.2, 1.6, .4, 1) .15s backwards; }
+  .tile.champion { border-color: var(--gold); box-shadow: 0 0 26px var(--gold); }
+  .champion .stamp { color: var(--gold); font-size: 1.25rem; }
+  .fallen { margin-top: .4rem; padding: .25rem .4rem .4rem; border: 2px solid #555; border-radius: 10px; background: #0007; }
+  .fallen h2 { font-size: 1.15rem; color: #aaa; }
+  .fallen .none { font-size: 1.1rem; margin: 0; padding: .25rem 0; }
+  .fallen .tile { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: .25rem; padding: 0; text-align: left; }
+  .fallen .portrait { grid-row: 1 / span 3; height: 100%; min-height: 4.6rem; margin: 0; }
+  .fallen .portrait img { position: absolute; inset: 0; }
+  .fallen .stamp { font-size: .9rem; border-width: 2px; padding: 0 .15rem; }
+  .fallen .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .25rem; }
+  @keyframes slam { from { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(3); } }
+  @keyframes pulse { 50% { transform: scale(1.18) rotate(-4deg); } }
+  @keyframes loom { to { transform: scale(1.09); } }
+  @media (min-width: 600px) { .roster, .fallen .roster { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (min-width: 900px) {
-    /* one row per section, sized so both rows fit the window */
-    .roster { grid-template-columns: repeat(var(--across), minmax(0, 15rem)); justify-content: center; gap: .75rem; }
-    .portrait { height: clamp(7rem, calc(50vh - 13rem), 19rem); }
-    .tile { font-size: .75rem; }
+    /* the versus screen takes whatever height the header leaves, and the photos absorb the difference */
+    body:has(#view-adams:not([hidden])) { display: flex; flex-direction: column; box-sizing: border-box; height: 100vh; height: 100dvh; }
+    main:has(#view-adams:not([hidden])) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    #view-adams:not([hidden]) { display: flex; flex-direction: column; flex: 1; width: 100%; min-height: 31rem; }
+    .arena { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1.75fr) 4.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
+    .side { min-height: 0; }
+    .den, .vs { order: 0; }
+    .vs { z-index: 1; font-size: 4.5rem; }
+    .roster { grid-template-columns: repeat(var(--across), minmax(0, 14rem)); grid-auto-rows: minmax(0, 27rem); justify-content: center; align-content: center; gap: .5rem; flex: 1; min-height: 0; }
+    .squad .tile { font-size: .75rem; }
+    .squad .name + .line { min-height: 2.5em; }
+    .squad .portrait, .den .tile.boss .portrait { flex: 1 1 0; height: auto; min-height: 2.5rem; }
+    .squad .portrait img, .den .tile.boss .portrait img { position: absolute; inset: 0; }
+    .den .tile.boss .portrait img { object-position: 50% 22%; }
+    .den .tile.boss { flex: 1; min-height: 0; }
+    .den .tile.boss .name { font-size: 2rem; }
+    .fallen .roster { flex: none; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: auto; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tile, .tile.boss .portrait img { transition: none; }
+    .tile { transition: none; }
     .tile:hover, .tile:focus-visible, .tile[aria-expanded="true"] { transform: none; }
-    .stamp, #popover.fighter, #popover.fighter p { animation: none; }
+    .vs, .stamp, .tile.boss .portrait img, #popover, #popover.fighter p { animation: none; }
   }
-  .pair .cell::before { content: ""; position: absolute; height: 50%; border-left: 1px solid var(--line); }
-  .pair .cell:nth-child(odd)::before { top: 50%; }
-  .pair .cell:nth-child(even)::before { top: 0; height: calc(50% + 1px); }
-  .left.pair .cell::before { right: 0; }
-  .right.pair .cell::before { left: 0; }
 </style>
 </head>
 <body>
-<h1>World Darts Championship 2026/27</h1>
-<p>PDC, Alexandra Palace, 11 December 2026 to 3 January 2027</p>
-<p id="status" role="status">Loading latest results...</p>
+<header>
+<p>World Darts Championship 2026/27 · Alexandra Palace · <span style="white-space: nowrap">11 December to 3 January</span></p>
+<h1><span class="them">The Adams</span> <span class="versus">vs</span> <span class="him">Luke Littler (Final Boss)</span></h1>
+<p id="status" role="status">Summoning the carnage...</p>
+</header>
 <nav aria-label="Views">
-  <a href="#bracket" id="tab-bracket">Bracket</a>
-  <a href="#adams" id="tab-adams">Adams</a>
+  <a href="#bracket" id="tab-bracket">Bracket <small>ROAD TO GLORY</small></a>
+  <a href="#adams" id="tab-adams">Adams <small>THE SHOWDOWN</small></a>
 </nav>
 <main>
   <div id="view-bracket"><div id="results" tabindex="0" aria-label="Tournament bracket, scrolls in both directions"></div></div>
   <section id="view-adams" aria-label="Adams" hidden></section>
 </main>
 <div id="popover" role="dialog" aria-labelledby="popover-name" hidden></div>
-<noscript>This page needs JavaScript to show the results.</noscript>
-<script src="snapshot.js?v=8"></script>
+<noscript>No JavaScript, no war. Turn it on to see the results.</noscript>
+<script src="snapshot.js?v=9"></script>
 <script src="parse.js?v=7"></script>
 <script src="adams.js?v=6"></script>
 <script>
 (function () {
   var API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main' +
     '&titles=2027_PDC_World_Darts_Championship&format=json&formatversion=2&origin=*';
-  var ROUNDS = [['1', 'Round 1'], ['2', 'Round 2'], ['3', 'Round 3'], ['4', 'Round 4'],
-    ['QF', 'Quarter-finals'], ['SF', 'Semi-finals'], ['F', 'Final']];
+  // id, name, hype line over the bracket column, name of a single match
+  var ROUNDS = [['1', 'Round 1', 'The cull', 'Round 1'], ['2', 'Round 2', 'No mercy', 'Round 2'],
+    ['3', 'Round 3', 'Carnage', 'Round 3'], ['4', 'Round 4', 'Sudden doom', 'Round 4'],
+    ['QF', 'Quarter-finals', 'The elite eight', 'Quarter-final'], ['SF', 'Semi-finals', 'Apocalypse', 'Semi-final'],
+    ['F', 'Final', 'Armageddon', 'Final']];
   var main = document.getElementById('results');
 
   function el(tag, text, className) {
@@ -207,7 +268,9 @@
     if (inBracket) close();
     var bracket = el('div', '', 'bracket'), labels = el('div', '', 'labels'), columns = el('div', '', 'columns');
     [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0].forEach(function (round, i) {
-      labels.append(el('span', ROUNDS[round][1]));
+      var label = el('span', ROUNDS[round][2]);
+      label.append(el('b', ROUNDS[round][1]));
+      labels.append(label);
       columns.append(column(matches, round, i < 6 ? 'left' : i > 6 ? 'right' : ''));
     });
     bracket.append(labels, columns);
@@ -284,17 +347,43 @@
     return feeder && feeder.p1 && feeder.p2 ? display(feeder.p1) + ' or ' + display(feeder.p2) : 'TBC';
   }
 
-  function standing(adam, matches) {
-    var theirs = matches.filter(function (m) { return findAdam(m.p1) === adam || findAdam(m.p2) === adam; });
+  // where the Adam or the boss is up to: their latest match in the draw
+  function position(person, matches) {
+    var theirs = matches.filter(function (m) { return findAdam(m.p1) === person || findAdam(m.p2) === person; });
     var m = theirs[theirs.length - 1];
-    if (!m) return { line: 'Not in the draw', sub: '' };
-    var i = findAdam(m.p1) === adam ? 0 : 1;
-    var round = ROUNDS.find(function (r) { return r[0] === m.round; })[1];
+    if (!m) return null;
+    var k = ROUNDS.findIndex(function (r) { return r[0] === m.round; });
+    return { m: m, i: findAdam(m.p1) === person ? 0 : 1, k: k };
+  }
+
+  function standing(adam, matches) {
+    var at = position(adam, matches);
+    if (!at) return { line: 'Not in the draw', sub: '' };
+    var m = at.m, i = at.i;
+    var round = ROUNDS[at.k][3];
     if (!m.score) return { line: round + ' v ' + opponent(m, i, matches), sub: schedule(m) };
     var result = m.score[i] + '-' + m.score[1 - i];
-    if (m.score[i] < m.score[1 - i]) return { out: true, line: 'Beaten ' + result + ' by ' + opponent(m, i, matches), sub: round };
+    if (m.score[i] < m.score[1 - i]) {
+      var by = findAdam(i ? m.p1 : m.p2);
+      return { out: true, by: by && by.nickname, line: 'Beaten ' + result + ' by ' + opponent(m, i, matches), sub: round };
+    }
     if (m.round === 'F') return { champion: true, line: 'World champion', sub: result + ' against ' + opponent(m, i, matches) };
     return { line: 'Won ' + round + ' ' + result, sub: 'Next match TBC' };
+  }
+
+  // the first round in which the two could be drawn into the same match, from their places in the bracket
+  function meeting(a, b, matches) {
+    var x = position(a, matches), y = position(b, matches);
+    if (!x || !y) return null;
+    for (var k = Math.max(x.k, y.k); k < ROUNDS.length; k++) {
+      var slot = x.m.slot >> (k - x.k);
+      if (slot !== y.m.slot >> (k - y.k)) continue;
+      // certain only if this is the next match for both of them
+      var next = k === x.k + (x.m.score ? 1 : 0) && k === y.k + (y.m.score ? 1 : 0);
+      var match = matches.find(function (m) { return m.round === ROUNDS[k][0] && m.slot === slot; });
+      return { next: next, round: ROUNDS[k][3], when: match ? schedule(match) : '' };
+    }
+    return null;
   }
 
   function tile(adam, state, key) {
@@ -309,39 +398,92 @@
     img.alt = '';
     portrait.append(img);
     if (adam === BOSS && !state.out && !state.champion) portrait.append(el('span', '', 'lock'));
-    if (state.out) portrait.append(el('span', 'K.O.', 'stamp'));
-    if (state.champion) portrait.append(el('span', 'WINNER', 'stamp'));
+    if (state.out) portrait.append(el('span', adam === BOSS && state.by ? 'Slain' : 'K.O.', 'stamp'));
+    if (state.champion) portrait.append(el('span', 'Champion', 'stamp'));
     button.append(portrait, el('span', adam.nickname, 'name'), el('span', state.line, 'line'), el('span', state.sub, 'line sub'));
+    if (state.meet) {
+      button.append(el('span', state.meet.next ? 'BOSS FIGHT NEXT' : 'Earliest boss fight: ' + state.meet.round, 'line route'));
+    }
     wire(button, adam);
     return button;
+  }
+
+  // the headline: what the results so far mean for the war
+  function verdict(states) {
+    var boss = states[states.length - 1], squad = states.slice(0, -1);
+    var winner = squad.findIndex(function (s) { return s.champion; });
+    var alive = squad.filter(function (s) { return !s.out; }).length;
+    if (winner >= 0) return [ADAMS[winner].nickname + ' is champion of the world. Bow down.'];
+    if (boss.champion) return ['Game over. The Final Boss takes it all.', 'bad'];
+    if (boss.out && boss.by) return [boss.by + ' has slain the Final Boss'];
+    if (!alive) return [boss.out ? 'Squad wiped out. Boss down too. Total carnage.' : 'Squad wiped out. The Boss still stands.', 'bad'];
+    if (boss.out) return ['The Boss has fallen, and not to an Adam. The crown is up for grabs.'];
+    var next = squad.findIndex(function (s) { return s.meet && s.meet.next; });
+    if (next >= 0) return ['Boss fight: ' + ADAMS[next].nickname + ' v The Final Boss. ' + squad[next].meet.when, 'bad'];
+    return ['The most important event in sporting history'];
+  }
+
+  function health(label, note, on, total) {
+    var box = el('div', '', 'hp'), text = el('b', '', ''), bar = el('div', '', 'bar');
+    text.append(el('span', label), el('small', note));
+    bar.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < total; i++) bar.append(el('i', '', i < on ? 'on' : ''));
+    box.append(text, bar);
+    return box;
+  }
+
+  function roster(indexes, people, states) {
+    var list = el('div', '', 'roster');
+    indexes.forEach(function (i) { list.append(tile(people[i], states[i], 'tile-' + i)); });
+    return list;
   }
 
   function renderAdams(matches) {
     var section = document.getElementById('view-adams');
     var people = ADAMS.concat(BOSS);
     var states = people.map(function (a) { return standing(a, matches); });
+    var boss = states[states.length - 1];
+    states.slice(0, -1).forEach(function (state, i) {
+      if (!state.out && !state.champion && !boss.out && !boss.champion) state.meet = meeting(ADAMS[i], BOSS, matches);
+    });
+    var headline = verdict(states);
     // only rebuild when something changed, so a refresh does not disturb the reader
-    if (section.dataset.state === JSON.stringify(states)) return;
-    section.dataset.state = JSON.stringify(states);
+    var key = JSON.stringify([states, headline]);
+    if (section.dataset.state === key) return;
+    section.dataset.state = key;
     var open = anchor && section.contains(anchor) && anchor.dataset.key;
     var focused = section.contains(document.activeElement) && document.activeElement.dataset.key;
     if (open) close();
 
-    var parts = [];
-    var groups = [false, true].map(function (out) {
-      return people.map(function (_, i) { return i; }).filter(function (i) { return !!states[i].out === out; });
-    });
-    section.style.setProperty('--across', Math.max(groups[0].length, groups[1].length));
-    groups.forEach(function (group, g) {
-      var heading = el('h2', g ? 'Out' : 'Still in');
-      if (!g && group.length) heading.append(el('small', 'UK times'));
-      parts.push(heading);
-      if (!group.length) return parts.push(el('p', g ? 'Nobody out yet.' : 'Nobody left.', 'none'));
-      var roster = el('div', '', 'roster');
-      group.forEach(function (i) { roster.append(tile(people[i], states[i], 'tile-' + i)); });
-      parts.push(roster);
-    });
-    section.replaceChildren.apply(section, parts);
+    var alive = [], out = [];
+    ADAMS.forEach(function (_, i) { (states[i].out ? out : alive).push(i); });
+
+    var squad = el('div', '', 'side squad');
+    squad.append(el('h2', 'The Adams'), health(alive.length + ' of ' + ADAMS.length + ' standing', 'UK times', alive.length, ADAMS.length));
+    if (alive.length) {
+      var list = roster(alive, people, states);
+      list.style.setProperty('--across', alive.length <= 5 ? alive.length : Math.ceil(alive.length / 2));
+      squad.append(list);
+    } else {
+      squad.append(el('p', 'Squad wiped out.', 'none'));
+    }
+
+    var den = el('div', '', 'side den');
+    den.append(el('h2', 'The Final Boss'),
+      health(boss.out ? 'Boss down' : 'Boss still standing', boss.out ? 'HP: zero' : 'HP: full', boss.out ? 0 : 1, 1),
+      tile(BOSS, boss, 'tile-' + ADAMS.length));
+
+    var arena = el('div', '', 'arena');
+    var vs = el('div', 'VS', 'vs');
+    vs.setAttribute('aria-hidden', 'true');
+    arena.append(squad, vs, den);
+
+    var fallen = el('div', '', 'fallen');
+    var dead = out.length ? roster(out, people, states) : el('p', 'No casualties. Yet.', 'none');
+    if (out.length) dead.style.setProperty('--n', Math.max(6, out.length));
+    fallen.append(el('h2', 'The Fallen'), dead);
+
+    section.replaceChildren(el('p', headline[0], 'verdict' + (headline[1] ? ' bad' : '')), arena, fallen);
 
     var again = (focused || open) && section.querySelector('[data-key="' + (focused || open) + '"]');
     if (again && focused) again.focus({ preventScroll: true });
