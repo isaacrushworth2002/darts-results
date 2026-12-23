@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ADAMS NEWS 24</title>
+<style>@font-face { font-family: Anton; src: url(../../fonts/Anton-Regular.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.tile { display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 0; border: 0; background: none; text-align: center; }
+.tile span { display: block; overflow-wrap: break-word; }
+.portrait { position: relative; overflow: hidden; }
+.portrait img { display: block; width: 100%; height: 100%; }
+.stamp { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) rotate(-14deg); white-space: nowrap; }
+.lock { display: none !important; }
+.sample { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 22px; overflow-x: auto; padding-bottom: 8px; }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.col h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+.cells { flex: 1; display: flex; flex-direction: column; }
+.cell { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 5px 0; }
+.col + .col .cell::before { content: ''; position: absolute; left: -12px; top: 25%; bottom: 25%; width: 11px; border: solid currentColor; border-width: 2px 2px 2px 0; opacity: .35; }
+.bp { display: flex; justify-content: space-between; gap: 6px; padding: 4px 8px; font-size: 13px; line-height: 1.35; }
+.who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.who { border: 0; background: none; padding: 0; font-weight: 700; text-align: left; }
+.bp.lost .who { text-decoration: line-through; }
+#popover { position: fixed; z-index: 20; width: min(330px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 12px; }
+#popover .photo { display: block; width: 100%; max-height: 38vh; object-fit: cover; object-position: 50% 20%; }
+#popover h2 { margin: 10px 0 6px; font-weight: 400; text-transform: uppercase; line-height: 1.05; }
+#popover p { margin: 6px 0; font-size: 13.5px; line-height: 1.35; }
+
+body { margin: 0; padding-bottom: 46px; background: #061233; color: #fff; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+.bar { display: flex; align-items: stretch; flex-wrap: wrap; background: #fff; color: #061233; font-family: Anton, Impact, sans-serif; text-transform: uppercase; }
+.logo { display: flex; align-items: center; gap: 10px; padding: 6px 18px; background: #c8001e; color: #fff; font-size: 26px; letter-spacing: 1px; }
+.logo b { font-weight: 400; background: #fff; color: #c8001e; padding: 0 8px; }
+.bar p { flex: 1; margin: 0; padding: 0 18px; align-self: center; font-size: 17px; letter-spacing: 2px; }
+.live { display: flex; align-items: center; gap: 8px; padding: 6px 18px; font-size: 18px; }
+.live::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #c8001e; animation: blink 1.4s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+main { max-width: 1280px; margin: 0 auto; padding: 18px; }
+.studio { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; }
+h2 { margin: 26px 0 10px; font: 400 18px/1 Anton, Impact, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+h2 span { display: inline-block; background: #c8001e; padding: 7px 14px 9px; }
+.studio h2 { margin-top: 0; }
+.studio .wall + h2 { margin-top: 18px; }
+.wall { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1200px) { .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { text-align: left; background: #0d1f52; border: 1px solid #38519b; }
+.tile:hover, .tile:focus-visible { border-color: #ffd500; outline: 2px solid #ffd500; }
+.portrait { aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 40%, #2d55b8, #08163d); }
+.portrait img { object-fit: cover; object-position: 50% 18%; }
+.portrait::after { content: 'LIVE'; position: absolute; top: 6px; left: 6px; padding: 0 6px; background: #c8001e; font-size: 11px; font-weight: 700; }
+.tile .name { padding: 3px 10px 5px; background: #fff; color: #061233; font: 400 19px/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
+.line { padding: 4px 10px 0; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.sub { padding-top: 1px; font-weight: 400; color: #b7c6f2; padding-bottom: 6px; }
+.route { margin-top: auto; padding: 4px 10px 6px; background: #ffd500; color: #061233; font-size: 11.5px; text-transform: uppercase; }
+.boss .portrait { aspect-ratio: 4 / 5; }
+.boss .portrait::after { content: 'LIVE  |  THE FINAL BOSS'; }
+.tile.boss .name { background: #c8001e; color: #fff; font-size: 24px; }
+.boss .sub { padding-bottom: 10px; }
+.out .portrait img { filter: grayscale(1) brightness(.55); }
+.out .portrait::after { content: 'NO SIGNAL'; background: #555; }
+.stamp { padding: 0 10px 2px; background: #c8001e; font: 400 22px/1.3 Anton, Impact, sans-serif; text-transform: uppercase; transform: translate(-50%, -50%); }
+.out .stamp { top: 62%; }
+.lower { display: grid; grid-template-columns: auto 1fr; margin: 0 0 18px; box-shadow: 0 6px 20px #0007; }
+.lower strong { display: flex; align-items: center; padding: 8px 18px; background: #c8001e; font: 400 clamp(20px, 3vw, 34px)/1 Anton, Impact, sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.lower div { padding: 8px 18px 10px; background: #fff; color: #061233; }
+.lower h1 { margin: 0; font: 400 clamp(21px, 3.4vw, 40px)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.lower p { margin: 4px 0 0; font-weight: 600; font-size: 14px; }
+.lower.bad div { background: #ffd500; }
+.sample { color: #fff; }
+.col h3 { color: #ffd500; font-weight: 700; }
+.bm { background: #0d1f52; border-left: 4px solid #38519b; }
+.bp { color: #b7c6f2; }
+.bp.won { color: #fff; }
+.bp.marked { background: #fff; color: #061233; }
+.bp.marked.boss { background: #c8001e; color: #fff; }
+.bp.marked.lost { background: #7d88ab; }
+.ticker { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; height: 38px; background: #fff; color: #061233; font-weight: 700; font-size: 14px; }
+.ticker b { display: flex; align-items: center; padding: 0 14px; background: #ffd500; font: 400 17px Anton, Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
+.crawl { flex: 1; overflow: hidden; white-space: nowrap; }
+.crawl div { display: inline-block; line-height: 38px; animation: crawl 60s linear infinite; }
+.crawl span { padding: 0 18px; border-right: 3px solid #c8001e; }
+@keyframes crawl { to { transform: translateX(-50%); } }
+#popover { background: #fff; color: #061233; border-top: 8px solid #c8001e; box-shadow: 0 14px 40px #000a; }
+#popover h2 { font-size: 26px; letter-spacing: 0; }
+#popover::after { content: 'FROM OUR ADAMS CORRESPONDENT'; display: block; margin-top: 10px; font-size: 11px; font-weight: 700; color: #c8001e; }
+@media (max-width: 900px) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .boss .portrait { aspect-ratio: 4 / 3; }
+  .lower { grid-template-columns: minmax(0, 1fr); }
+  .bar p { display: none; }
+  .bar .logo { flex: 1; }
+  main { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live::before { animation: none; }
+  .crawl { overflow-x: auto; }
+  .crawl div { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="logo">ADAMS NEWS <b>24</b></div><p>Rolling coverage of the only story that matters</p><div class="live">Live</div></div>
+<main id="show"></main>
+<div class="ticker"><b>Latest</b><div class="crawl"><div id="crawl"></div></div></div>
+<noscript>Turn JavaScript on to see the results.</noscript>
+<script src="../../snapshot.js?v=9"></script>
+<script src="../../parse.js?v=7"></script>
+<script src="../../adams.js?v=7"></script>
+<script src="../../war.js?v=1"></script>
+<script src="../common.js?v=1"></script>
+<script>
+function wall(people) {
+  var box = el('div', '', 'wall');
+  people.forEach(function (p) { box.append(tile(p)); });
+  return box;
+}
+function heading(text) {
+  var h = el('h2');
+  h.append(el('span', text));
+  return h;
+}
+// every finished match with an Adam or the boss in it, newest first, twice over so the crawl loops
+function crawl(matches) {
+  var items = matches.filter(function (m) { return m.score && (findAdam(m.p1) || findAdam(m.p2)); }).reverse().map(function (m) {
+    var round = ROUNDS.find(function (r) { return r[0] === m.round; })[2];
+    return round + ': ' + display(m.p1) + ' ' + m.score[0] + '-' + m.score[1] + ' ' + display(m.p2);
+  });
+  var box = document.getElementById('crawl');
+  box.replaceChildren();
+  items.concat(items).forEach(function (text) { box.append(el('span', text)); });
+  box.style.animationDuration = items.length * 6 + 's';
+}
+follow(function (war) {
+  var show = document.getElementById('show');
+  var lower = el('div', '', 'lower' + (war.bad ? ' bad' : '')), text = el('div');
+  text.append(el('h1', war.headline),
+    el('p', war.alive.length + ' of ' + war.squad.length + ' Adams still at large. Boss ' + (war.boss.state.out ? 'down.' : 'still standing.') +
+      (war.note ? ' ' + war.note : '')));
+  lower.append(el('strong', 'Breaking'), text);
+  var studio = el('div', '', 'studio'), main = el('div'), field = el('div');
+  main.append(heading('Main story'), tile(war.boss));
+  field.append(heading('Our Adams in the field'), wall(war.alive));
+  if (war.out.length) field.append(heading('Lost contact'), wall(war.out));
+  studio.append(main, field);
+  show.replaceChildren(lower, studio, heading('The road ahead'), slice(war.matches));
+  crawl(war.matches);
+});
+</script>
+</body>
+</html>

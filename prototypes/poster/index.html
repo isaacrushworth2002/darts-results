@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THE ADAMS vs THE FINAL BOSS</title>
+<style>@font-face { font-family: Anton; src: url(../../fonts/Anton-Regular.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.tile { display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 0; border: 0; background: none; text-align: center; }
+.tile span { display: block; overflow-wrap: break-word; }
+.portrait { position: relative; overflow: hidden; }
+.portrait img { display: block; width: 100%; height: 100%; }
+.stamp { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) rotate(-14deg); white-space: nowrap; }
+.lock { display: none !important; }
+.sample { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 22px; overflow-x: auto; padding-bottom: 8px; }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.col h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+.cells { flex: 1; display: flex; flex-direction: column; }
+.cell { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 5px 0; }
+.col + .col .cell::before { content: ''; position: absolute; left: -12px; top: 25%; bottom: 25%; width: 11px; border: solid currentColor; border-width: 2px 2px 2px 0; opacity: .35; }
+.bp { display: flex; justify-content: space-between; gap: 6px; padding: 4px 8px; font-size: 13px; line-height: 1.35; }
+.who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.who { border: 0; background: none; padding: 0; font-weight: 700; text-align: left; }
+.bp.lost .who { text-decoration: line-through; }
+#popover { position: fixed; z-index: 20; width: min(330px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 12px; }
+#popover .photo { display: block; width: 100%; max-height: 38vh; object-fit: cover; object-position: 50% 20%; }
+#popover h2 { margin: 10px 0 6px; font-weight: 400; text-transform: uppercase; line-height: 1.05; }
+#popover p { margin: 6px 0; font-size: 13.5px; line-height: 1.35; }
+
+body { margin: 0; background: #0a0306; color: #fff3d6; font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+h1, h2, .name, .stamp, .headline, .col h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; }
+.wrap { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 32px; max-width: 1400px; margin: 0 auto; padding: 20px; align-items: start; }
+.sheet { position: sticky; top: 20px; display: block; }
+.sheet img { display: block; width: 100%; height: auto; max-height: calc(100vh - 40px); object-fit: contain; object-position: top; }
+.headline { margin: 0; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.05; color: #ffd500; text-align: center; }
+.headline.bad { color: #ff4a5c; }
+.note { text-align: center; color: #c9a9a0; font-size: 13px; }
+h2 { display: flex; align-items: center; gap: 12px; margin: 30px 0 14px; font-size: 24px; letter-spacing: 4px; color: #ff4a5c; }
+h2::before, h2::after { content: ''; flex: 1; height: 2px; background: #5a1420; }
+.cast { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 12px; }
+.cast .tile { width: calc((100% - 48px) / 5); min-width: 128px; }
+.portrait { aspect-ratio: 4 / 5; background: radial-gradient(circle at 50% 35%, #ff7a18, #8c0f1c 55%, #26060f); border: 3px solid #fff3d6; box-shadow: 6px 6px 0 #000; }
+.portrait img { object-fit: cover; object-position: 50% 0; filter: url(#gold) drop-shadow(3px 0 0 #fff3d6) drop-shadow(-3px 0 0 #fff3d6); }
+.name { margin: -14px 4px 6px; position: relative; padding: 1px 4px 3px; background: #ffd500; color: #140004; font-size: 17px; transform: rotate(-2deg); box-shadow: 3px 3px 0 #000; }
+.line { font-size: 12.5px; line-height: 1.35; }
+.sub { color: #c9a9a0; }
+.route { margin-top: 4px; color: #ff6b79; font-weight: 700; text-transform: uppercase; font-size: 11px; }
+.stamp { padding: 0 12px 2px; border: 4px solid #ff2a3d; color: #ff2a3d; background: #0a0306cc; font-size: 34px; }
+.out .portrait { filter: grayscale(1) brightness(.6); }
+.out .name { background: #8d8378; }
+.out .stamp { top: 70%; }
+.villain { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: center; }
+.boss .portrait img { filter: url(#red) drop-shadow(3px 0 0 #000) drop-shadow(-3px 0 0 #000); }
+.boss .name { background: #e0142f; color: #fff; font-size: 15px; }
+.villain p { margin: 0; font: 400 clamp(20px, 2.4vw, 30px)/1.15 Anton, Impact, sans-serif; text-transform: uppercase; }
+.sample { color: #fff3d6; }
+.col h3 { color: #ff4a5c; }
+.bm { border: 1px solid #5a1420; background: #17070c; }
+.bp { color: #b9a39a; }
+.bp.won { color: #fff3d6; }
+.bp.marked { background: #ffd500; color: #140004; }
+.bp.marked.boss { background: #a50f24; color: #fff; }
+.bp.marked.lost { opacity: .5; }
+#popover { background: #17070c; border: 3px solid #fff3d6; box-shadow: 8px 8px 0 #000; }
+#popover h2 { display: block; color: #ffd500; letter-spacing: 1px; }
+#popover.boss { border-color: #e0142f; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); padding: 0 0 30px; gap: 0; }
+  .sheet { position: static; }
+  .sheet img { max-height: none; }
+  .show { padding: 18px 12px 0; }
+}
+@media (max-width: 520px) {
+  .cast .tile { width: calc(50% - 6px); }
+  .villain { grid-template-columns: 160px 1fr; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="red" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.13 0.62 1 1"/><feFuncG type="table" tableValues="0 0.05 0.22 0.72"/><feFuncB type="table" tableValues="0.04 0.1 0.17 0.55"/></feComponentTransfer></filter>
+  <filter id="gold" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.08 0.42 0.93 1"/><feFuncG type="table" tableValues="0.04 0.22 0.66 0.96"/><feFuncB type="table" tableValues="0.2 0.34 0.45 0.82"/></feComponentTransfer></filter>
+</svg>
+<div class="wrap">
+  <a class="sheet" href="poster.jpg"><img src="poster.jpg" width="1000" height="1500" alt="Poster: The Adams vs The Final Boss. Luke Littler looms over eight Adams."></a>
+  <div class="show" id="show"></div>
+</div>
+<noscript>Turn JavaScript on to see the results.</noscript>
+<script src="../../snapshot.js?v=9"></script>
+<script src="../../parse.js?v=7"></script>
+<script src="../../adams.js?v=7"></script>
+<script src="../../war.js?v=1"></script>
+<script src="../common.js?v=1"></script>
+<script>
+function cutTile(person) {
+  var button = tile(person);
+  button.querySelector('img').src = '../poster/cut/' + person.adam.image.replace(/^images\/|\.jpg$/g, '') + '.webp';
+  return button;
+}
+function cast(people) {
+  var box = el('div', '', 'cast');
+  people.forEach(function (p) { box.append(cutTile(p)); });
+  return box;
+}
+follow(function (war) {
+  var show = document.getElementById('show');
+  var villain = el('div', '', 'villain');
+  villain.append(cutTile(war.boss), el('p', war.boss.state.out ? 'The villain has been written out.' : 'The villain is still in the picture.'));
+  show.replaceChildren(el('h1', war.headline, 'headline' + (war.bad ? ' bad' : '')));
+  if (war.note) show.append(el('p', war.note, 'note'));
+  show.append(el('h2', 'Still in the picture'), cast(war.alive), el('h2', 'The villain'), villain,
+    el('h2', 'Cutting room floor'), war.out.length ? cast(war.out) : el('p', 'Nobody yet.', 'note'),
+    el('h2', 'The plot so far'), slice(war.matches));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>THE ADAMS vs THE FINAL BOSS</title>
+<style>
+@font-face { font-family: Anton; src: url(../../fonts/Anton-Regular.ttf); }
+html, body { margin: 0; background: #0a0306; }
+#poster { position: relative; width: 1000px; height: 1500px; overflow: hidden; background: #0a0306; font-family: Anton, Impact, sans-serif; color: #fff3d6; text-align: center; text-transform: uppercase; }
+#poster > svg.sky { position: absolute; inset: 0; }
+.fig { position: absolute; display: flex; align-items: flex-end; justify-content: center; }
+.fig .art { position: relative; flex: none; height: 100%; }
+.fig img { display: block; height: 100%; width: auto; filter: url(#gold) drop-shadow(5px 0 0 #fff3d6) drop-shadow(-5px 0 0 #fff3d6) drop-shadow(0 -5px 0 #fff3d6) drop-shadow(0 14px 14px #000c); }
+.fig .dots { position: absolute; inset: 0; background: radial-gradient(circle, #3b1a5c 34%, transparent 38%) 0 0 / 7px 7px; mix-blend-mode: multiply; opacity: .45; -webkit-mask: var(--cut) center / 100% 100% no-repeat; mask: var(--cut) center / 100% 100% no-repeat; }
+#boss { left: 0; top: 88px; width: 1000px; height: 880px; }
+#boss img { filter: url(#red) drop-shadow(8px 0 0 #000) drop-shadow(-8px 0 0 #000) drop-shadow(0 -8px 0 #000) drop-shadow(0 0 60px #ff2a2a); }
+#boss .dots { background-image: radial-gradient(circle, #22000a 34%, transparent 38%); background-size: 10px 10px; opacity: .55; }
+.shade { position: absolute; left: 0; right: 0; bottom: 0; height: 760px; background: linear-gradient(#0a030600, #0a0306d9 34%, #0a0306 56%); }
+.tag { position: absolute; transform: translateX(-50%) rotate(-2deg); background: #ffd500; color: #140004; font-size: 27px; letter-spacing: .5px; padding: 1px 12px 3px; white-space: nowrap; box-shadow: 4px 4px 0 #000; }
+.tag.alt { transform: translateX(-50%) rotate(2deg); }
+.tag.boss { background: #e0142f; color: #fff; font-size: 32px; transform: rotate(4deg); }
+.kicker { position: absolute; top: 22px; width: 100%; font-size: 38px; letter-spacing: 9px; text-shadow: 0 3px 0 #000; }
+h1 { position: absolute; top: 1134px; width: 100%; margin: 0; font-weight: 400; line-height: 1; }
+h1 b { display: block; font-weight: 400; font-size: 160px; line-height: 1.04; letter-spacing: 3px; color: #ffd500; text-shadow: 6px 6px 0 #a50f24; }
+h1 span { display: block; font-size: 62px; letter-spacing: 6px; margin-top: -8px; }
+.billing { position: absolute; bottom: 16px; left: 60px; right: 60px; font-size: 15.5px; line-height: 1.5; letter-spacing: 1px; color: #d9c7a6; font-family: "Arial Narrow", Arial, sans-serif; font-stretch: condensed; font-weight: 700; }
+.billing small { font-size: 12px; font-weight: 400; }
+.billing em { display: block; font-style: normal; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 25px; letter-spacing: 6px; color: #ff4a5c; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="poster">
+<svg width="0" height="0" style="position:absolute">
+  <filter id="red" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.13 0.62 1 1"/><feFuncG type="table" tableValues="0 0.05 0.22 0.72"/><feFuncB type="table" tableValues="0.04 0.1 0.17 0.55"/></feComponentTransfer></filter>
+  <filter id="gold" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.08 0.42 0.93 1"/><feFuncG type="table" tableValues="0.04 0.22 0.66 0.96"/><feFuncB type="table" tableValues="0.2 0.34 0.45 0.82"/></feComponentTransfer></filter>
+</svg>
+<svg class="sky" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16020a"/><stop offset=".3" stop-color="#8c0f1c"/><stop offset=".55" stop-color="#ff7a18"/><stop offset=".72" stop-color="#2a0a22"/></linearGradient>
+    <filter id="cloud"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.011" numOctaves="5" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0  0 0 0 0 0.04  0 0 0 3.2 -1.35"/></filter>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#dusk)"/>
+  <g id="rays" fill="#ffd500" opacity=".13"></g>
+  <rect width="1000" height="1100" filter="url(#cloud)"/>
+  <path d="M120 0 L175 190 L140 196 L215 420 L122 232 L158 224 Z" fill="#fff3d6" opacity=".8"/>
+  <path d="M905 40 L858 210 L892 214 L822 390 L868 236 L836 232 Z" fill="#fff3d6" opacity=".65"/>
+</svg>
+
+<div class="kicker">Eight Adams. One Boss.</div>
+<div class="fig" id="boss"><div class="art" style="--cut:url(cut/final-boss.webp)"><img src="cut/final-boss.webp" alt=""><i class="dots"></i></div></div>
+<div class="shade"></div>
+<span class="tag boss" style="right:22px;top:450px">Luke Littler (Final Boss)</span>
+<div id="squad"></div>
+
+<h1><b>The Adams</b><span>vs The Final Boss</span></h1>
+<div class="billing">
+  <small>AN</small> ADAM <small>PICTURE</small> &nbsp; OG ADAM &nbsp; ADAM &nbsp; SKINNY ADAM &nbsp; FEMALE ADAM &nbsp; SPICY ADAM &nbsp; BALD ADAM &nbsp; CRACK HEAD ADAM &nbsp; CONFUSED ADAM<br>
+  <small>AND</small> LUKE LITTLER (FINAL BOSS) <small>AS HIMSELF</small> &nbsp; <small>CASTING BY</small> WHO LOOKS A BIT LIKE HIM &nbsp; <small>STUNTS</small> NONE &nbsp; <small>FILMED AT</small> ALEXANDRA PALACE
+  <em>Only in pubs this Christmas</em>
+</div>
+</div>
+<script>
+(function () {
+  var rays = document.getElementById('rays');
+  for (var a = 0; a < 360; a += 15) {
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M500 430 L1800 380 L1800 480 Z');
+    p.setAttribute('transform', 'rotate(' + a + ' 500 430)');
+    rays.append(p);
+  }
+  // image, nickname, centre, bottom, height; the back row is listed first
+  [['bald-adam', 'Bald Adam', 128, 836, 300], ['spicy-adam', 'Spicy Adam', 374, 826, 285],
+    ['confused-adam', 'Confused Adam', 626, 826, 290], ['crack-head-adam', 'Crack Head Adam', 874, 836, 320],
+    ['og-adam', 'OG Adam', 140, 1108, 218], ['skinny-adam', 'Skinny Adam', 384, 1116, 290],
+    ['female-adam', 'Female Adam', 622, 1116, 260], ['adam', 'Adam', 862, 1108, 278]].forEach(function (s, i) {
+    var fig = document.createElement('div'), art = document.createElement('div'), img = document.createElement('img'),
+      dots = document.createElement('i'), tag = document.createElement('span');
+    fig.className = 'fig';
+    fig.style.cssText = 'left:' + (s[2] - 180) + 'px;width:360px;top:' + (s[3] - s[4]) + 'px;height:' + s[4] + 'px';
+    art.className = 'art';
+    art.style.setProperty('--cut', 'url(cut/' + s[0] + '.webp)');
+    img.src = 'cut/' + s[0] + '.webp';
+    img.alt = '';
+    dots.className = 'dots';
+    art.append(img, dots);
+    fig.append(art);
+    tag.className = 'tag' + (i % 2 ? ' alt' : '');
+    tag.textContent = s[1];
+    tag.style.cssText = 'left:' + s[2] + 'px;top:' + (s[3] - 26) + 'px';
+    document.getElementById('squad').append(fig, tag);
+  });
+})();
+</script>
+</body>
+</html>

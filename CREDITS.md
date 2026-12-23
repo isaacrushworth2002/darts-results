@@ -13,3 +13,9 @@
 | `images/final-boss.jpg` | Sandro Halank, Wikimedia Commons | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2026-03-26_Premier_League_Darts_%E2%80%93_Night_8_%E2%80%93_Berlin_2026_by_Sandro_Halank%E2%80%93168.jpg) | resized |
 
 The display font, `fonts/Anton-Regular.ttf`, is [Anton](https://github.com/googlefonts/AntonFont) by The Anton Project Authors, under the [SIL Open Font License 1.1](fonts/OFL.txt).
+
+The cut-outs in `prototypes/poster/cut/` are made from the photos above (background removed,
+cropped, saved as WebP), with the same authors and licences. `prototypes/poster/poster.jpg`
+is a collage of those cut-outs (duotone, halftone and outlines added; faces and bodies
+unaltered) and is shared under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

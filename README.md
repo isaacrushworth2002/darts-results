@@ -13,3 +13,7 @@ after the nickname. The player the Adams have to beat is `BOSS` in the same file
 
 Match data is from Wikipedia contributors, under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+`prototypes/` holds design ideas that are not linked from the site: `poster/`, `arcade/`
+and `news/`. They use the same data and `war.js` logic as the site, plus
+`prototypes/common.js`. The poster is laid out in `prototypes/poster/poster.html`.
