@@ -17,8 +17,13 @@
     var matches = [];
     text.split('{{hidden begin').slice(1).forEach(function (day) {
       var date = (day.match(/\|title=\s*([^}|\n]+)/) || [])[1];
-      var round = null;
+      var round = null, session = null;
       day.split('{{hidden end')[0].split(/\n\|[-}+]/).forEach(function (row) {
+        // a table's caption gives the session and its start time for the rows under it
+        if (row.indexOf('{|') >= 0) session = null;
+        var caption = row.match(/(afternoon|evening) session \((\d\d?:\d\d) GMT\)/i);
+        if (caption) session = [caption[1].toLowerCase(), caption[2]];
+
         var templates = [];
         var flat = row.replace(/\{\{[^{}]*\}\}/g, function (t) {
           return '\u0001' + (templates.push(t.slice(2, -2).split('|')) - 1) + '\u0001';
@@ -50,7 +55,7 @@
           // anything short of a completed match (e.g. a live score) is not a result
           if (p1 && p2 && Math.max(a, b) === target && Math.min(a, b) < target) score = [a, b];
         }
-        matches.push({ n: number, round: round, date: date ? date.trim() : '', p1: p1, p2: p2, score: score });
+        matches.push({ n: number, round: round, date: date ? date.trim() : '', session: session, p1: p1, p2: p2, score: score });
       });
     });
     return matches;
@@ -134,12 +139,15 @@
     var home = parseDraw(wikitext);
     var schedule = parseSchedule(wikitext);
     var rounds = ROUNDS.map(function (round, k) {
-      var dates = schedule.filter(function (m) { return m.round === round; }).map(function (m) { return m.date; });
+      var rows = schedule.filter(function (m) { return m.round === round; });
+      var dates = rows.map(function (m) { return m.date; });
+      // when the whole round is in one session, its time is known before the pairings are
+      var shared = rows.every(function (m) { return m.date === dates[0] && String(m.session) === String(rows[0].session); }) && rows[0];
       if (dates.length !== 64 >> k) throw new Error('unexpected schedule for round ' + round);
       return dates.map(function (_, slot) {
         return {
           round: round, slot: slot, date: range(dates[0], dates[dates.length - 1]),
-          day: dates[dates.length - 1], p1: '', p2: '', score: null
+          day: dates[dates.length - 1], session: shared ? shared.session : null, p1: '', p2: '', score: null
         };
       });
     });
@@ -172,6 +180,7 @@
         match.filled = true;
         match.date = shortDate(m.date);
         match.day = m.date;
+        match.session = m.session;
         match.score = m.score && (swapped ? [m.score[1], m.score[0]] : m.score);
       });
     });
