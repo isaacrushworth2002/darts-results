@@ -7,7 +7,8 @@ Results are fetched in the browser from the
 and refreshed every five minutes. `snapshot.js` is a saved copy used if that fails.
 
 To add an Adam, add one entry to `adams.js` and one freely licensed photo to `images/`,
-keeping the photo's author and licence in the entry.
+and record the photo's author, licence, source and changes in `CREDITS.md`. Name the image
+after the nickname. Display labels for other players go in `LABELS` in the same file.
 
 Match data is from Wikipedia contributors, under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

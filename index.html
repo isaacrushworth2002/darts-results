@@ -9,10 +9,10 @@
   @media (prefers-color-scheme: dark) { :root { --bg: #121212; --muted: #aaa; --accent: #4cd484; } }
   body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: .75rem; background: var(--bg); }
   h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
-  p, footer { color: var(--muted); font-size: .875rem; margin: .25rem 0; }
+  p { color: var(--muted); font-size: .875rem; margin: .25rem 0; }
   a { color: inherit; }
   #results { overflow: auto; max-height: 85vh; max-height: 85dvh; border: 1px solid var(--line); border-radius: 6px; margin: .5rem 0; }
-  .bracket { --col: 12.5rem; --gap: .75rem; width: max-content; margin: 0 auto; }
+  .bracket { --col: 14rem; --gap: .75rem; width: max-content; margin: 0 auto; }
   .labels, .columns { display: flex; }
   .labels { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
   .labels span, .column { width: var(--col); flex: none; }
@@ -38,14 +38,11 @@
   .adam { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted #c77700 2px; text-underline-offset: 3px; }
   .adam::before { content: "\2605\00a0"; color: #c77700; font-size: .75em; }
   .photo { object-fit: cover; object-position: top; border-radius: 6px; background: var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
-  .credit { font-size: .6875rem; color: var(--muted); }
   #popover { position: fixed; z-index: 10; box-sizing: border-box; width: min(20rem, 100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; display: flex; gap: .75rem; padding: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px #0006; font-size: .8125rem; }
   #popover[hidden] { display: none; }
   #popover .photo { width: 5.5rem; height: 7.5rem; flex: none; }
   #popover p, .card p { margin: 0 0 .3rem; color: inherit; font-size: inherit; }
   #popover h2 { font-size: 1rem; margin: 0; }
-  #popover .real, .card .real { color: var(--muted); }
-  #popover .credit, .card .credit { color: var(--muted); font-size: .6875rem; }
   #view-adams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: .75rem; margin: .75rem 0; }
   #view-adams[hidden] { display: none; }
   .card { border: 1px solid var(--line); border-radius: 8px; padding: .75rem; font-size: .875rem; }
@@ -72,15 +69,9 @@
 </main>
 <div id="popover" role="dialog" aria-labelledby="popover-name" hidden></div>
 <noscript>This page needs JavaScript to show the results.</noscript>
-<footer>
-  <p>Source: <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship">Wikipedia, 2027 PDC World Darts Championship</a>
-  (<a href="https://en.wikipedia.org/w/index.php?title=2027_PDC_World_Darts_Championship&amp;action=history">contributors</a>),
-  text available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-  Reformatted here. Unofficial site, not affiliated with the PDC.</p>
-</footer>
-<script src="snapshot.js?v=3"></script>
-<script src="parse.js?v=3"></script>
-<script src="adams.js?v=3"></script>
+<script src="snapshot.js?v=4"></script>
+<script src="parse.js?v=4"></script>
+<script src="adams.js?v=4"></script>
 <script>
 (function () {
   var API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main' +
@@ -109,9 +100,9 @@
     var won = m.score && m.score[i] > m.score[1 - i];
     var row = el('div', '', 'player' + (won ? ' winner' : '') + (name ? '' : ' tbc'));
     var adam = findAdam(name);
-    var label = el('span', adam ? '' : name || 'TBC');
+    var label = el('span', adam ? '' : display(name) || 'TBC');
     if (adam) {
-      // the nickname replaces the real name on screen only; the match data keeps real names
+      // the nickname replaces the name on screen only; the match data keeps names as drawn
       var button = el('button', adam.nickname, 'adam');
       button.type = 'button';
       button.dataset.key = m.round + '-' + m.slot + '-' + i;
@@ -120,7 +111,7 @@
       wire(button, adam);
       label.append(button);
     } else {
-      label.title = name;
+      label.title = display(name);
     }
     row.append(label, el('span', m.score ? String(m.score[i]) : ''));
     return row;
@@ -183,31 +174,27 @@
     return name && ADAMS.find(function (a) { return normalise(a.name) === normalise(name); });
   }
 
+  function display(name) {
+    var adam = findAdam(name);
+    if (adam) return adam.nickname;
+    var key = name && Object.keys(LABELS).find(function (k) { return normalise(k) === normalise(name); });
+    return key ? LABELS[key] : name;
+  }
+
   function photo(adam) {
     if (!adam.image) return el('div', 'No photo', 'photo');
     var img = el('img', '', 'photo');
     img.src = adam.image;
-    img.alt = adam.name;
+    img.alt = adam.nickname;
     return img;
-  }
-
-  function link(text, href) {
-    var a = el('a', text);
-    a.href = href;
-    return a;
   }
 
   function details(adam, id) {
     var box = el('div');
     var heading = el('h2', adam.nickname);
     if (id) heading.id = id;
-    box.append(heading, el('p', adam.name, 'real'));
+    box.append(heading);
     adam.profile.forEach(function (line) { box.append(el('p', line)); });
-    if (adam.image) {
-      var credit = el('p', 'Photo: ', 'credit');
-      credit.append(link(adam.credit.author, adam.credit.source), ', ', link(adam.credit.licence, adam.credit.licenceUrl), ', ' + adam.credit.changes);
-      box.append(credit);
-    }
     return box;
   }
 
@@ -217,7 +204,7 @@
     if (!m) return '';
     var i = findAdam(m.p1) === adam ? 0 : 1;
     var other = i ? m.p1 : m.p2;
-    var rival = findAdam(other) ? findAdam(other).nickname : other || 'TBC';
+    var rival = display(other) || 'TBC';
     var round = ROUNDS.find(function (r) { return r[0] === m.round; })[1];
     if (!m.score) return round + ': plays ' + rival;
     var result = m.score[i] + '-' + m.score[1 - i];
@@ -233,7 +220,7 @@
     section.dataset.state = JSON.stringify(state);
     section.replaceChildren.apply(section, ADAMS.map(function (adam, i) {
       var card = el('article', '', 'card'), text = details(adam);
-      if (state[i]) text.insertBefore(el('p', state[i], 'progress'), text.querySelector('.credit'));
+      if (state[i]) text.append(el('p', state[i], 'progress'));
       card.append(photo(adam), text);
       return card;
     }));
@@ -333,7 +320,9 @@
   var live = false;
 
   function setStatus(text) {
-    document.getElementById('status').textContent = text;
+    var status = document.getElementById('status');
+    status.textContent = text;
+    status.hidden = !text;
   }
 
   function refresh() {
@@ -352,12 +341,12 @@
         shown = { updated: rev.timestamp, matches: matches };
         live = true;
         render(matches);
-        setStatus('Live from Wikipedia. Source last edited ' + when(rev.timestamp) + ', checked ' + when(Date.now()) + '.');
+        setStatus('');
       })
       .catch(function (err) {
         console.warn(err);
-        setStatus((live ? 'Could not refresh. Showing results' : 'Live update unavailable. Showing a saved snapshot') +
-          ' from the source as last edited ' + when(shown.updated) + '.');
+        setStatus((live ? 'Could not refresh. Results' : 'Showing saved results') +
+          ' from ' + when(shown.updated) + ', may be out of date.');
       });
   }
 
