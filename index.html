@@ -8,7 +8,7 @@
   @font-face { font-family: Anton; src: url(fonts/Anton-Regular.ttf) format("truetype"); font-display: swap; }
   :root { color-scheme: dark; --bg: #0b0718; --panel: #171030; --line: #8f7ee066; --muted: #b9aee0; --gold: #ffd500; --red: #e0142f; --win: #4dff9e; --poster: Anton, Impact, "Arial Narrow", sans-serif; }
   body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: .5rem .75rem; color: #fff; background: var(--bg) radial-gradient(ellipse at 50% 0, #3b1d6e, var(--bg) 60%) fixed; }
-  h1, h2, .labels b, nav a, .vs, .verdict, .hp b, .name, .stamp { font-family: var(--poster); font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
+  h1, h2, nav a, .vs, .verdict, .hp b, .name, .stamp { font-family: var(--poster); font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
   p { color: var(--muted); font-size: .8125rem; margin: .15rem 0; }
   header { text-align: center; }
   h1 { font-size: clamp(1.9rem, 4.6vw, 3.1rem); line-height: 1.1; margin: 0; text-shadow: 3px 3px 0 #000, 0 0 24px #8a5cff; }
@@ -28,41 +28,50 @@
   #results { overflow: auto; max-height: 85vh; max-height: 85dvh; border: 2px solid var(--line); border-radius: 8px; margin: .5rem 0; background: #100a22; }
   .bracket { --col: 17rem; --gap: .75rem; width: max-content; margin: 0 auto; }
   .labels, .columns { display: flex; }
-  .labels { position: sticky; top: 0; z-index: 1; background: #100a22; border-bottom: 3px solid var(--gold); }
+  .labels { position: sticky; top: 0; z-index: 1; background: #100a22; border-bottom: 1px solid #ffffff2e; }
   .labels span, .column { width: var(--col); flex: none; }
-  .labels span { padding: .3rem 0; text-align: center; font-size: .6875rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #ff7a88; }
-  .labels b { display: block; font-size: 1.05rem; letter-spacing: .05em; color: var(--gold); }
+  .labels span { padding: .45rem 0; text-align: center; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #b9b2d0; }
   .column { display: flex; flex-direction: column; height: 150rem; }
   .cell { flex: 1; display: flex; align-items: center; position: relative; }
-  .match { position: relative; flex: 1; min-width: 0; margin: 0 var(--gap); background: var(--panel); border: 1px solid #8f7ee0; border-radius: 4px; padding: .1rem .35rem; font-size: .8125rem; line-height: 1.25rem; }
-  .match[data-id="F-0"] { border: 3px solid var(--gold); box-shadow: 0 0 24px #ffd500aa; }
+  /* most matches are background: no box, muted names, the date only on hover */
+  .match { position: relative; flex: 1; min-width: 0; margin: 0 var(--gap); border: 1px solid transparent; border-radius: 4px; padding: .1rem .35rem; font-size: .8125rem; line-height: 1.25rem; color: #958eae; }
   .player { display: flex; justify-content: space-between; gap: .25rem; white-space: nowrap; }
   .player span:first-child { overflow: hidden; text-overflow: ellipsis; }
-  .winner { font-weight: 700; color: var(--win); }
-  .meta { font-size: .6875rem; line-height: .9rem; color: var(--muted); }
-  .pending { border-style: dashed; }
-  .tbc { color: var(--muted); }
+  .winner { font-weight: 600; color: #cbc6da; }
+  .meta { font-size: .625rem; line-height: .9rem; color: #80799b; }
+  .plain.pending { border: 1px dashed #ffffff1c; }
+  .tbc { color: #80799b; }
+  @media (hover: hover) { .plain:not(.pending) .meta { opacity: 0; } .plain:hover .meta { opacity: 1; } }
+  /* a match with an Adam or the boss in it: the opponent is middle weight */
+  .feature { background: #1d1538; border-color: #6a5d9e; color: #d9d5e8; }
+  .feature.pending { border-style: dashed; }
+  .feature .winner { font-weight: 700; color: #fff; }
+  .match[data-id="F-0"] { border-color: #b89b00; }
   /* connectors: a stub out of each match, a vertical joining each pair, a stub into the next match */
-  .left .cell::after, .right .cell::after, .in-left::before, .in-right::after { content: ""; position: absolute; top: 50%; width: var(--gap); border-top: 1px solid #8f7ee0; }
+  .left .cell::after, .right .cell::after, .in-left::before, .in-right::after { content: ""; position: absolute; top: 50%; width: var(--gap); border-top: 1px solid #ffffff24; }
   .left .cell::after { right: 0; }
   .right .cell::after { left: 0; }
   .in-left::before { right: 100%; }
   .in-right::after { left: 100%; }
-  .pair .cell::before { content: ""; position: absolute; height: 50%; border-left: 1px solid #8f7ee0; }
+  .pair .cell::before { content: ""; position: absolute; height: 50%; border-left: 1px solid #ffffff24; }
   .pair .cell:nth-child(odd)::before { top: 50%; }
   .pair .cell:nth-child(even)::before { top: 0; height: calc(50% + 1px); }
   .left.pair .cell::before { right: 0; }
   .right.pair .cell::before { left: 0; }
-  /* Adams and the boss fill their whole row: solid while still in, striped and struck through once out */
+  /* the way an Adam or the boss has come is lit */
+  .column .cell.path::after, .column .cell.path::before, .in-left.reached::before, .in-right.reached::after { border-color: var(--gold); border-width: 2px; border-top-style: solid; }
+  .column .cell.path.his::after, .column .cell.path.his::before, .in-left.reached.his::before, .in-right.reached.his::after { border-color: #ff3b4e; }
+  .column .cell.path::before { border-top-width: 0; }
+  /* Adams and the boss fill their row; once beaten they dim and are tagged OUT */
   .adam { display: flex; align-items: center; gap: .35rem; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-  .player.marked { align-items: center; min-height: 1.625rem; margin: 0 -.35rem; padding: 0 .35rem; font-size: .9375rem; font-weight: 800; background: #ffd500; color: #111; }
-  .player.boss { background: #a30f22; color: #fff; box-shadow: inset 0 0 0 2px #ffcf33; }
+  .player.marked { align-items: center; min-height: 1.625rem; margin: 0 -.35rem; padding: 0 .35rem; font-size: .9375rem; font-weight: 800; background: var(--gold); color: #111; }
+  .player.boss { background: #b3122a; color: #fff; box-shadow: inset 0 0 0 2px #ffcf33; }
   .face { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; object-fit: cover; object-position: top; border: 1px solid #0008; }
-  .marked.winner span:last-child { background: #06632f; color: #fff; border-radius: 3px; padding: 0 .35rem; }
-  .player.marked.out { font-weight: 600; color: #fff; background: repeating-linear-gradient(135deg, #ffd50060 0 6px, #ffd50020 6px 12px); box-shadow: inset 0 0 0 2px #e0a800; }
-  .player.boss.out { background: repeating-linear-gradient(135deg, #a30f2266 0 6px, #a30f2222 6px 12px); box-shadow: inset 0 0 0 2px #a30f22; }
-  .out .adam { text-decoration: line-through 2px; }
-  .out .face { filter: grayscale(1); }
+  .marked.winner span:last-child { background: #111; color: #fff; border-radius: 3px; padding: 0 .35rem; }
+  .player.marked.out { font-weight: 600; color: #d8c66a; background: #ffd50014; box-shadow: inset 3px 0 0 #8c7a1c; }
+  .player.boss.out { color: #ff9aa5; background: #e0142f1c; box-shadow: inset 3px 0 0 #b3122a; }
+  .out .adam::after { content: "OUT"; font-size: .5625rem; letter-spacing: .08em; line-height: .875rem; padding: 0 .25rem; border: 1px solid; border-radius: 3px; }
+  .out .face { filter: grayscale(1) brightness(.8); }
   .photo { object-fit: cover; object-position: top; border-radius: 6px; background: #241b47; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
   #popover { position: fixed; z-index: 10; box-sizing: border-box; width: min(22rem, 100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; display: flex; gap: .75rem; padding: .75rem; background: #15102b; border: 3px solid var(--gold); border-radius: 8px; box-shadow: 0 6px 30px #000c; font-size: .8125rem; animation: enter .18s ease-out; }
   #popover[hidden] { display: none; }
@@ -185,11 +194,9 @@
 (function () {
   var API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main' +
     '&titles=2027_PDC_World_Darts_Championship&format=json&formatversion=2&origin=*';
-  // id, name, hype line over the bracket column, name of a single match
-  var ROUNDS = [['1', 'Round 1', 'The cull', 'Round 1'], ['2', 'Round 2', 'No mercy', 'Round 2'],
-    ['3', 'Round 3', 'Carnage', 'Round 3'], ['4', 'Round 4', 'Sudden doom', 'Round 4'],
-    ['QF', 'Quarter-finals', 'The elite eight', 'Quarter-final'], ['SF', 'Semi-finals', 'Apocalypse', 'Semi-final'],
-    ['F', 'Final', 'Armageddon', 'Final']];
+  // id, column heading, name of a single match
+  var ROUNDS = [['1', 'Round 1', 'Round 1'], ['2', 'Round 2', 'Round 2'], ['3', 'Round 3', 'Round 3'], ['4', 'Round 4', 'Round 4'],
+    ['QF', 'Quarter-finals', 'Quarter-final'], ['SF', 'Semi-finals', 'Semi-final'], ['F', 'Final', 'Final']];
   var main = document.getElementById('results');
 
   function el(tag, text, className) {
@@ -235,7 +242,8 @@
   }
 
   function matchBox(m) {
-    var box = el('div', '', 'match' + (m.score ? '' : ' pending'));
+    var featured = findAdam(m.p1) || findAdam(m.p2);
+    var box = el('div', '', 'match ' + (featured ? 'feature' : 'plain') + (m.score ? '' : ' pending'));
     var day = Date.parse(m.day.replace(/^\w+, /, ''));
     var state = m.score ? '' : day + 864e5 < Date.now() ? ', awaiting result' : ', upcoming';
     box.dataset.id = m.round + '-' + m.slot;
@@ -253,6 +261,15 @@
       var box = matchBox(m);
       if (round && side !== 'right') box.classList.add('in-left');
       if (round && side !== 'left') box.classList.add('in-right');
+      // light the way in for an Adam or the boss who got here, and the way out of a match one of them won
+      var here = [findAdam(m.p1), findAdam(m.p2)].filter(Boolean);
+      if (round && here.length) {
+        box.classList.add('reached');
+        if (here.length === 1 && here[0] === BOSS) box.classList.add('his');
+      }
+      var winner = m.score && findAdam(m.score[0] > m.score[1] ? m.p1 : m.p2);
+      if (winner) cell.classList.add('path');
+      if (winner === BOSS) cell.classList.add('his');
       cell.append(box);
       col.append(cell);
     });
@@ -268,9 +285,7 @@
     if (inBracket) close();
     var bracket = el('div', '', 'bracket'), labels = el('div', '', 'labels'), columns = el('div', '', 'columns');
     [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0].forEach(function (round, i) {
-      var label = el('span', ROUNDS[round][2]);
-      label.append(el('b', ROUNDS[round][1]));
-      labels.append(label);
+      labels.append(el('span', ROUNDS[round][1]));
       columns.append(column(matches, round, i < 6 ? 'left' : i > 6 ? 'right' : ''));
     });
     bracket.append(labels, columns);
@@ -360,7 +375,7 @@
     var at = position(adam, matches);
     if (!at) return { line: 'Not in the draw', sub: '' };
     var m = at.m, i = at.i;
-    var round = ROUNDS[at.k][3];
+    var round = ROUNDS[at.k][2];
     if (!m.score) return { line: round + ' v ' + opponent(m, i, matches), sub: schedule(m) };
     var result = m.score[i] + '-' + m.score[1 - i];
     if (m.score[i] < m.score[1 - i]) {
@@ -381,7 +396,7 @@
       // certain only if this is the next match for both of them
       var next = k === x.k + (x.m.score ? 1 : 0) && k === y.k + (y.m.score ? 1 : 0);
       var match = matches.find(function (m) { return m.round === ROUNDS[k][0] && m.slot === slot; });
-      return { next: next, round: ROUNDS[k][3], when: match ? schedule(match) : '' };
+      return { next: next, round: ROUNDS[k][2], when: match ? schedule(match) : '' };
     }
     return null;
   }
