@@ -12,12 +12,12 @@
   p { color: var(--muted); font-size: .875rem; margin: .25rem 0; }
   a { color: inherit; }
   #results { overflow: auto; max-height: 85vh; max-height: 85dvh; border: 1px solid var(--line); border-radius: 6px; margin: .5rem 0; }
-  .bracket { --col: 14rem; --gap: .75rem; width: max-content; margin: 0 auto; }
+  .bracket { --col: 17rem; --gap: .75rem; width: max-content; margin: 0 auto; }
   .labels, .columns { display: flex; }
   .labels { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
   .labels span, .column { width: var(--col); flex: none; }
   .labels span { padding: .35rem 0; text-align: center; font-size: .8rem; font-weight: 600; }
-  .column { display: flex; flex-direction: column; height: 132rem; }
+  .column { display: flex; flex-direction: column; height: 150rem; }
   .cell { flex: 1; display: flex; align-items: center; position: relative; }
   .match { position: relative; flex: 1; min-width: 0; margin: 0 var(--gap); border: 1px solid var(--line); border-radius: 4px; padding: .1rem .35rem; font-size: .8125rem; line-height: 1.25rem; }
   .player { display: flex; justify-content: space-between; gap: .25rem; white-space: nowrap; }
@@ -35,8 +35,16 @@
   nav { display: flex; gap: .25rem; margin-top: .5rem; border-bottom: 1px solid var(--line); }
   nav a { padding: .4rem .9rem; text-decoration: none; border-bottom: 3px solid transparent; }
   nav a[aria-current] { font-weight: 700; border-bottom-color: var(--accent); }
-  .adam { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted #c77700 2px; text-underline-offset: 3px; }
-  .adam::before { content: "\2605\00a0"; color: #c77700; font-size: .75em; }
+  /* Adams and the boss fill their whole row: solid while still in, striped and struck through once out */
+  .adam { display: flex; align-items: center; gap: .35rem; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  .player.marked { align-items: center; min-height: 1.625rem; margin: 0 -.35rem; padding: 0 .35rem; font-size: .9375rem; font-weight: 800; background: #ffd500; color: #111; }
+  .player.boss { background: #a30f22; color: #fff; box-shadow: inset 0 0 0 2px #ffcf33; }
+  .face { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; object-fit: cover; object-position: top; border: 1px solid #0008; }
+  .marked.winner span:last-child { background: #06632f; color: #fff; border-radius: 3px; padding: 0 .35rem; }
+  .player.marked.out { font-weight: 600; color: inherit; background: repeating-linear-gradient(135deg, #ffd50070 0 6px, #ffd50025 6px 12px); box-shadow: inset 0 0 0 2px #e0a800; }
+  .player.boss.out { background: repeating-linear-gradient(135deg, #a30f2266 0 6px, #a30f2222 6px 12px); box-shadow: inset 0 0 0 2px #a30f22; }
+  .out .adam { text-decoration: line-through 2px; }
+  .out .face { filter: grayscale(1); }
   .photo { object-fit: cover; object-position: top; border-radius: 6px; background: var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
   #popover { position: fixed; z-index: 10; box-sizing: border-box; width: min(20rem, 100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; display: flex; gap: .75rem; padding: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px #0006; font-size: .8125rem; }
   #popover[hidden] { display: none; }
@@ -48,6 +56,11 @@
   .card { border: 1px solid var(--line); border-radius: 8px; padding: .75rem; font-size: .875rem; }
   .card .photo { width: 100%; aspect-ratio: 3 / 4; margin-bottom: .5rem; }
   .card h2 { margin: 0; font-size: 1.25rem; }
+  .card.boss { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; margin-top: 1rem; border: 3px solid #ffcf33; background: #a30f22; color: #fff; }
+  .card.boss .photo { width: min(14rem, 100%); }
+  .card.boss > div { flex: 1 1 14rem; }
+  .card.boss .kicker { color: #ffcf33; font-weight: 800; letter-spacing: .1em; }
+  #popover.boss { border: 3px solid #ffcf33; background: #a30f22; color: #fff; }
   .pair .cell::before { content: ""; position: absolute; height: 50%; border-left: 1px solid var(--line); }
   .pair .cell:nth-child(odd)::before { top: 50%; }
   .pair .cell:nth-child(even)::before { top: 0; height: calc(50% + 1px); }
@@ -69,9 +82,9 @@
 </main>
 <div id="popover" role="dialog" aria-labelledby="popover-name" hidden></div>
 <noscript>This page needs JavaScript to show the results.</noscript>
-<script src="snapshot.js?v=5"></script>
-<script src="parse.js?v=5"></script>
-<script src="adams.js?v=5"></script>
+<script src="snapshot.js?v=7"></script>
+<script src="parse.js?v=6"></script>
+<script src="adams.js?v=6"></script>
 <script>
 (function () {
   var API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main' +
@@ -100,10 +113,15 @@
     var won = m.score && m.score[i] > m.score[1 - i];
     var row = el('div', '', 'player' + (won ? ' winner' : '') + (name ? '' : ' tbc'));
     var adam = findAdam(name);
-    var label = el('span', adam ? '' : display(name) || 'TBC');
+    var label = el('span', adam ? '' : name || 'TBC');
     if (adam) {
+      row.className += ' marked' + (adam === BOSS ? ' boss' : '') + (m.score && !won ? ' out' : '');
       // the nickname replaces the name on screen only; the match data keeps names as drawn
-      var button = el('button', adam.nickname, 'adam');
+      var button = el('button', '', 'adam');
+      var face = el('img', '', 'face');
+      face.src = adam.image;
+      face.alt = '';
+      button.append(face, adam.nickname);
       button.type = 'button';
       button.dataset.key = m.round + '-' + m.slot + '-' + i;
       button.setAttribute('aria-haspopup', 'dialog');
@@ -111,7 +129,7 @@
       wire(button, adam);
       label.append(button);
     } else {
-      label.title = display(name);
+      label.title = name;
     }
     row.append(label, el('span', m.score ? String(m.score[i]) : ''));
     return row;
@@ -171,14 +189,12 @@
   }
 
   function findAdam(name) {
-    return name && ADAMS.find(function (a) { return normalise(a.name) === normalise(name); });
+    return name && ADAMS.concat(BOSS).find(function (a) { return normalise(a.name) === normalise(name); });
   }
 
   function display(name) {
     var adam = findAdam(name);
-    if (adam) return adam.nickname;
-    var key = name && Object.keys(LABELS).find(function (k) { return normalise(k) === normalise(name); });
-    return key ? LABELS[key] : name;
+    return adam ? adam.nickname : name;
   }
 
   function photo(adam) {
@@ -215,11 +231,16 @@
   function renderAdams(matches) {
     var section = document.getElementById('view-adams');
     // only rebuild when something changed, so a refresh does not disturb the reader
-    var state = ADAMS.map(function (a) { return progress(a, matches); });
+    var people = ADAMS.concat(BOSS);
+    var state = people.map(function (a) { return progress(a, matches); });
     if (section.dataset.state === JSON.stringify(state)) return;
     section.dataset.state = JSON.stringify(state);
-    section.replaceChildren.apply(section, ADAMS.map(function (adam, i) {
+    section.replaceChildren.apply(section, people.map(function (adam, i) {
       var card = el('article', '', 'card'), text = details(adam);
+      if (adam === BOSS) {
+        card.className += ' boss';
+        text.prepend(el('p', 'BEAT HIM, ADAMS', 'kicker'));
+      }
       if (state[i]) text.append(el('p', state[i], 'progress'));
       card.append(photo(adam), text);
       return card;
@@ -248,6 +269,7 @@
     anchor = button;
     button.setAttribute('aria-expanded', 'true');
     popover.replaceChildren(photo(adam), details(adam, 'popover-name'));
+    popover.classList.toggle('boss', adam === BOSS);
     popover.hidden = false;
     var img = popover.querySelector('img');
     if (img) img.addEventListener('load', place);

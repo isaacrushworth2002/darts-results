@@ -80,8 +80,32 @@ var ADAMS = [
       'TWO TIME EUROPEAN CHAMPION',
       'AND ALREADY KNOCKED OUT, THE SHIT BASTARD'
     ]
+  },
+  {
+    name: 'Gian van Veen',
+    nickname: 'Confused Adam',
+    image: 'images/confused-adam.jpg',
+    profile: [
+      'CONFUSED ADAM. NOBODY IS MORE SURPRISED BY THE SECOND WORD THAN HIM',
+      'TWO TIME WORLD YOUTH CHAMPION, BACK TO BACK',
+      'CHAMPION OF EUROPE 2025, STRAIGHT THROUGH SKINNY ADAM IN THE FINAL',
+      'RUNNER UP TO THE WORLD IN 2026, STOPPED ONLY BY THE FINAL BOSS',
+      'WORLD NUMBER TWO, STILL LOOKING ROUND TO SEE WHICH ADAM YOU MEAN'
+    ]
   }
 ];
 
-// Display labels for players who are not Adams.
-var LABELS = { 'Luke Littler': 'Luke Littler (Final Boss)' };
+// Not an Adam: the one they have to beat. He keeps his name.
+var BOSS = {
+  name: 'Luke Littler',
+  nickname: 'Luke Littler (Final Boss)',
+  image: 'images/final-boss.jpg',
+  profile: [
+    'FINAL LEVEL. NO CHECKPOINTS.',
+    'TWO TIME CHAMPION OF THE WORLD, BACK TO BACK',
+    'YOUNGEST WORLD CHAMPION IN DARTS HISTORY, AGED SEVENTEEN',
+    'FOURTEEN PDC MAJORS AND STILL NOT TWENTY',
+    'WORLD NUMBER ONE. HIS HEALTH BAR DOES NOT MOVE',
+    'EIGHT ADAMS. ONE BOSS. GOOD LUCK.'
+  ]
+};
