@@ -98,7 +98,10 @@ h2::before, h2::after { content: ''; flex: 1; height: 2px; background: #5a1420; 
 <script>
 function cutTile(person) {
   var button = tile(person);
-  button.querySelector('img').src = '../poster/cut/' + person.adam.image.replace(/^images\/|\.jpg$/g, '') + '.webp';
+  var img = button.querySelector('img');
+  // not everyone has a cut-out, so show the square photo instead
+  img.onerror = function () { img.onerror = null; img.src = BASE + person.adam.image; };
+  img.src = '../poster/cut/' + person.adam.image.replace(/^images\/|\.jpg$/g, '') + '.webp';
   return button;
 }
 function cast(people) {
