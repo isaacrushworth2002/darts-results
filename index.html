@@ -66,6 +66,7 @@
   /* Adams and the boss fill their row; once beaten they dim and are tagged OUT */
   .adam { display: flex; align-items: center; gap: .35rem; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
   .player.marked { align-items: center; min-height: 1.625rem; margin: 0 -.35rem; padding: 0 .35rem; font-size: .9375rem; font-weight: 800; background: var(--gold); color: #111; }
+  .player.marked + .player.marked { margin-top: 2px; }
   .player.boss { background: #b3122a; color: #fff; box-shadow: inset 0 0 0 2px #ffcf33; }
   .face { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; object-fit: cover; object-position: top; border: 1px solid #0008; }
   .marked.winner span:last-child { background: #111; color: #fff; border-radius: 3px; padding: 0 .35rem; }
@@ -151,19 +152,50 @@
     body:has(#view-adams:not([hidden])) { display: flex; flex-direction: column; box-sizing: border-box; height: 100vh; height: 100dvh; }
     main:has(#view-adams:not([hidden])) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     #view-adams:not([hidden]) { display: flex; flex-direction: column; flex: 1; width: 100%; min-height: 31rem; }
-    .arena { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1.75fr) 4.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
+    .arena { flex: 1; min-height: 0; grid-template-columns: minmax(0, 2.4fr) 3.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
     .side { min-height: 0; }
     .den, .vs { order: 0; }
-    .vs { z-index: 1; font-size: 4.5rem; }
-    .roster { grid-template-columns: repeat(var(--across), minmax(0, 14rem)); grid-auto-rows: minmax(0, 27rem); justify-content: center; align-content: center; gap: .5rem; flex: 1; min-height: 0; }
+    .vs { z-index: 1; font-size: 3.5rem; }
+    .roster { grid-template-columns: repeat(var(--across), minmax(0, 14rem)); grid-template-rows: repeat(var(--rows), minmax(0, 27rem)); justify-content: center; align-content: center; gap: .5rem; flex: 1 1 0; min-height: 0; }
     .squad .tile { font-size: .75rem; }
     .squad .name + .line { min-height: 2.5em; }
     .squad .portrait, .den .tile.boss .portrait { flex: 1 1 0; height: auto; min-height: 2.5rem; }
     .squad .portrait img, .den .tile.boss .portrait img { position: absolute; inset: 0; }
-    .den .tile.boss .portrait img { object-position: 50% 22%; }
+    /* never wider than the photo itself, so a short box keeps the whole face */
+    .den .tile.boss .portrait img { width: auto; height: 100%; max-width: 100%; aspect-ratio: 4 / 5; margin: 0 auto; }
     .den .tile.boss { flex: 1; min-height: 0; }
     .den .tile.boss .name { font-size: 2rem; }
-    .fallen .roster { flex: none; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: auto; }
+    .fallen .roster { flex: none; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: none; }
+    /* photo beside the words where that gives the bigger photo */
+    .squad .roster.wide { grid-template-columns: repeat(var(--across), minmax(0, 24rem)); grid-template-rows: repeat(var(--rows), minmax(0, 11rem)); }
+    .squad .roster.wide .tile { display: grid; grid-template-columns: var(--photo) minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto) 1fr; column-gap: .25rem; padding: 0; text-align: left; }
+    .squad .roster.wide .tile > * { grid-column: 2; }
+    .squad .roster.wide .portrait { grid-column: 1; grid-row: 1 / -1; min-height: 0; margin: 0; }
+    .squad .roster.wide .name + .line { min-height: 0; }
+    .squad .roster.wide .stamp { font-size: 1rem; border-width: 2px; }
+    .squad .roster.wide .tile { font-size: .6875rem; line-height: 1.2; }
+    .squad .roster.wide .name { grid-row: 2; font-size: .875rem; line-height: 1.15; }
+    .squad .roster.wide .line.route { margin-top: 0; }
+  }
+  /* narrow and short at once: let the page scroll rather than squash the squad */
+  @media (min-width: 900px) and (max-width: 1099px) and (max-height: 699px) { #view-adams:not([hidden]) { min-height: 40rem; } }
+  /* short laptop screens: trim everything around the squad so its photos keep their size */
+  @media (min-width: 900px) and (max-height: 760px) {
+    #view-adams:not([hidden]) { min-height: 29rem; }
+    .verdict { margin-bottom: .25rem; font-size: 1rem; }
+    .side { padding: .25rem .35rem .35rem; }
+    .side h2 { font-size: 1.15rem; }
+    .hp { margin-bottom: .25rem; }
+    .fallen { margin-top: .25rem; padding: .15rem .35rem .3rem; }
+    .fallen h2 { font-size: .9rem; }
+    .fallen .portrait { min-height: 3.6rem; }
+    .fallen .roster { margin-top: .1rem; }
+    .den .tile.boss .name { font-size: 1.35rem; }
+    /* two rows of casualties: smaller cards, so the boss keeps his face */
+    .fallen .roster.many .tile { font-size: .625rem; line-height: 1.15; }
+    .fallen .roster.many .name { font-size: .75rem; line-height: 1.1; }
+    .fallen .roster.many .portrait { min-height: 2.6rem; }
+    .fallen .roster.many .stamp { font-size: .75rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .tile { transition: none; }
@@ -189,9 +221,9 @@
 </main>
 <div id="popover" role="dialog" aria-labelledby="popover-name" hidden></div>
 <noscript>No JavaScript, no war. Turn it on to see the results.</noscript>
-<script src="snapshot.js?v=9"></script>
+<script src="snapshot.js?v=10"></script>
 <script src="parse.js?v=7"></script>
-<script src="adams.js?v=7"></script>
+<script src="adams.js?v=8"></script>
 <script src="war.js?v=1"></script>
 <script>
 (function () {
@@ -338,6 +370,43 @@
     return list;
   }
 
+  // tries every column count and tile shape, and keeps the one with the biggest photo that cuts nothing off
+  function fit(list) {
+    var n = list.children.length, width = list.clientWidth, height = list.clientHeight, gap = 8, best = null;
+    if (window.innerWidth < 900 || !width || !height) return;
+    function apply(c) {
+      list.classList.toggle('wide', c.wide);
+      list.style.setProperty('--across', c.across);
+      list.style.setProperty('--rows', Math.ceil(n / c.across));
+      list.style.setProperty('--photo', c.photo + 'px');
+    }
+    function measure() {
+      var size = Infinity, cut = 0;
+      Array.prototype.forEach.call(list.children, function (tile) {
+        var photo = tile.firstElementChild;
+        size = Math.min(size, photo.clientWidth, photo.clientHeight);
+        cut += Math.max(0, tile.scrollHeight - tile.clientHeight) + Math.max(0, tile.scrollWidth - tile.clientWidth);
+      });
+      return { size: size, cut: cut };
+    }
+    for (var across = 1; across <= n; across++) {
+      var rows = Math.ceil(n / across);
+      var w = Math.min(384, (width - gap * (across - 1)) / across), h = (height - gap * (rows - 1)) / rows;
+      [false, true].forEach(function (wide) {
+        var c = { across: across, wide: wide, photo: Math.floor(Math.min(h - 6, 176, w - 140)) };
+        if (wide && c.photo < 40) return;
+        apply(c);
+        var got = measure();
+        c.size = got.size;
+        c.cut = got.cut;
+        if (!best || (c.cut < best.cut) || (c.cut === best.cut && c.size > best.size)) best = c;
+      });
+    }
+    apply(best);
+  }
+
+  var resized = new ResizeObserver(function (entries) { fit(entries[0].target); });
+
   function renderAdams(matches) {
     var section = document.getElementById('view-adams');
     var people = ADAMS.concat(BOSS);
@@ -359,8 +428,9 @@
     squad.append(el('h2', 'The Adams'), health(alive.length + ' of ' + ADAMS.length + ' standing', 'UK times', alive.length, ADAMS.length));
     if (alive.length) {
       var list = roster(alive, people, states);
-      list.style.setProperty('--across', alive.length <= 5 ? alive.length : Math.ceil(alive.length / 2));
       squad.append(list);
+      resized.disconnect();
+      resized.observe(list);
     } else {
       squad.append(el('p', 'Squad wiped out.', 'none'));
     }
@@ -377,7 +447,9 @@
 
     var fallen = el('div', '', 'fallen');
     var dead = out.length ? roster(out, people, states) : el('p', 'No casualties. Yet.', 'none');
-    if (out.length) dead.style.setProperty('--n', Math.max(6, out.length));
+    var per = window.innerWidth < 1200 ? 5 : 7;
+    if (out.length) dead.style.setProperty('--n', Math.min(per, Math.max(per - 1, out.length)));
+    if (out.length > per) dead.classList.add('many');
     fallen.append(el('h2', 'The Fallen'), dead);
 
     section.replaceChildren(el('p', headline[0], 'verdict' + (headline[1] ? ' bad' : '')), arena, fallen);
