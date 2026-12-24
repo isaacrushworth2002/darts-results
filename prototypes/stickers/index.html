@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Adams sticker album</title>
+<style>
+@font-face { font-family: Anton; src: url(../../fonts/Anton-Regular.ttf); font-display: swap; }
+:root { color-scheme: dark; --ink: #140c28; --paper: #fff8e7; --gold: #ffd500; --red: #ff3b4e; --poster: Anton, Impact, "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: #2a1466; }
+body { margin: 0; min-height: 100vh; padding: 8px 12px 12px; color: var(--paper); font-family: system-ui, "Segoe UI", Arial, sans-serif; display: flex; flex-direction: column; gap: 8px; overflow-x: hidden;
+  background: radial-gradient(circle, #ffffff14 2px, #0000 2.5px) 0 0 / 22px 22px, radial-gradient(ellipse at 50% -10%, #7b3df0, #2a1466 60%, #170a3d) fixed; }
+h1, h2, .name, .banner, .stamp, .count, .verdict, .tag, .empty b { font-family: var(--poster); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px; text-align: center; }
+h1 { margin: 0; font-size: clamp(26px, 2.6vw, 50px); line-height: 1.1; color: var(--gold); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink); transform: rotate(-1deg); }
+h1 i { font-style: normal; color: var(--red); }
+.count { padding: 2px 14px 4px; font-size: clamp(16px, 1.5vw, 24px); color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 30px; box-shadow: 3px 3px 0 var(--ink); transform: rotate(2deg); }
+.verdict { margin: 0; padding: 2px 14px 4px; font-size: clamp(14px, 1.3vw, 21px); color: var(--ink); background: var(--gold); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: rotate(-1deg); }
+.verdict.bad { background: var(--red); color: #fff; }
+.note { margin: 0; width: 100%; font-size: 12px; color: var(--gold); }
+main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.left { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.pages { display: grid; gap: 10px; justify-content: center; align-content: center; min-height: 0; }
+h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; line-height: 1.2; color: var(--paper); }
+h2::before, h2::after { content: ""; flex: 1; border-top: 3px dashed #ffffff55; }
+
+/* one sticker: a picture that bursts out of the top of its own backdrop, then a short caption */
+.stick { position: relative; container-type: size; display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; transition: transform .18s cubic-bezier(.3, 1.8, .5, 1); }
+.stick:hover, .stick:focus-visible, .stick[aria-expanded="true"] { z-index: 2; transform: translateY(-5px) rotate(-1.5deg) scale(1.04); outline: none; }
+.stick:focus-visible .cap, .stick[aria-expanded="true"] .cap { box-shadow: 0 0 0 3px var(--gold), 4px 5px 0 var(--ink); }
+.art { position: relative; flex: 1; min-height: 0; container-type: size; }
+.panel { position: absolute; bottom: 0; left: var(--inset, 0); right: var(--inset, 0); height: calc(.76 * min(100cqh, 107.14cqw)); border: 3px solid var(--ink); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bg, #5b3cc4); box-shadow: inset 0 0 0 3px #ffffffd0, 4px 0 0 var(--ink); }
+.stage { position: absolute; bottom: 0; left: 50%; height: min(100cqh, 107.14cqw); aspect-ratio: 560 / 600; transform: translateX(-50%); pointer-events: none; }
+.stage > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stage img { transform-origin: 50% 100%; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+.stick:hover img, .stick:focus-visible img { transform: scale(1.07); }
+.stick:hover .fx, .stick:focus-visible .fx { animation: wobble .5s ease-in-out infinite alternate; }
+.fx { transform-origin: 50% 60%; }
+@keyframes wobble { from { transform: rotate(-2deg) scale(1.02); } to { transform: rotate(2.5deg) scale(1.05); } }
+.tag { position: absolute; z-index: 1; bottom: -4px; left: 50%; max-width: 98%; padding: 1px 8px 2px; font-size: clamp(10px, 6.2cqw, 17px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); transform: translateX(-50%) rotate(-2.5deg); }
+.cap { position: relative; display: block; padding: 4px 3px 3px; line-height: 1.2; background: var(--plate, var(--paper)); color: var(--ink); border: 3px solid var(--ink); border-radius: 0 0 12px 12px; box-shadow: 4px 5px 0 var(--ink); }
+.cap span { display: block; }
+.name { font-size: clamp(14px, 9.4cqw, 27px); line-height: 1.15; white-space: nowrap; }
+.match { font-weight: 800; font-size: clamp(10px, 5.6cqw, 14px); }
+.date { font-size: clamp(9.5px, 5.2cqw, 13px); }
+.no { position: absolute; z-index: 1; left: calc(var(--inset, 0px) + 6px); bottom: 100%; margin-bottom: 4px; font: 400 10px/1 var(--poster); color: var(--ink); background: var(--gold); padding: 2px 4px; border: 2px solid var(--ink); border-radius: 4px; display: none; }
+.empty { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 0; margin: 18% 4px 0; padding: 6px; text-align: center; border: 3px dashed #ffffff77; border-radius: 12px; color: #ffffffb0; font-size: 12px; transform: rotate(1.5deg); overflow: hidden; }
+.empty b { font-size: 20px; color: var(--gold); }
+
+/* fallen: crooked, faded, torn off the page and stamped, faces still showing */
+.stick.out { transform: rotate(var(--tilt)); }
+.stick.out:hover, .stick.out:focus-visible, .stick.out[aria-expanded="true"] { transform: rotate(0) scale(1.06); }
+.out .panel { filter: grayscale(.85) brightness(.75); }
+.out .stage img { filter: grayscale(.6) sepia(.25); }
+.out .stage svg { opacity: .35; }
+.out .cap { background: #c9c3d6; border-top: 0; padding-top: 7px; clip-path: polygon(0 5px, 8% 0, 17% 6px, 27% 1px, 38% 7px, 49% 0, 58% 5px, 70% 1px, 81% 7px, 90% 0, 100% 5px, 100% 100%, 0 100%); margin-top: -3px; z-index: 1; }
+.stamp { position: absolute; z-index: 1; left: 50%; bottom: 7%; padding: 0 8px 1px; font-size: clamp(13px, 12cqw, 34px); line-height: 1.2; white-space: nowrap; color: #d9142b; background: #fff8e7e8; border: 3px solid currentColor; border-radius: 6px; outline: 2px solid var(--paper); transform: translateX(-50%) rotate(-11deg); }
+
+/* a wide, shallow slot puts the words beside the picture */
+@container (min-aspect-ratio: 13/10) {
+  .art { position: absolute; inset: 0 52% 0 0; }
+  .panel { height: 76cqh; }
+  .cap { position: absolute; left: 48%; right: 0; bottom: 0; top: 24%; border-left-width: 0; display: flex; flex-direction: column; justify-content: center; border-radius: 0 12px 12px 0; }
+  .out .cap { top: 24%; margin: 0; }
+  .name { white-space: normal; font-size: clamp(14px, 8cqw, 24px); }
+  .tag { display: none; }
+  .stamp { font-size: clamp(12px, 14cqh, 26px); }
+}
+
+/* the boss */
+.stick.boss { min-height: 0; }
+.boss .panel { height: calc(.86 * min(100cqh, 107.14cqw)); left: calc(50% - 50cqw); right: calc(50% - 50cqw); border-color: var(--ink); animation: storm 3.2s steps(1) infinite; }
+.boss .stage img { animation: loom 6s ease-in-out infinite alternate; }
+.boss .cap { background: #b3122a; color: #fff; }
+.boss .name { font-size: clamp(22px, 9.5cqw, 46px); color: var(--gold); white-space: normal; line-height: 1.1; }
+.boss .match { font-size: clamp(13px, 5cqw, 18px); }
+.boss .date { font-size: clamp(12px, 4.6cqw, 16px); }
+.boss .tag { font-size: clamp(14px, 6.4cqw, 26px); background: var(--gold); }
+.banner { display: block; padding: 2px 6px 4px; margin: 0 0 4px; font-size: clamp(16px, 1.8vw, 30px); line-height: 1.15; text-align: center; color: #fff; background: var(--ink); border: 3px solid var(--red); border-radius: 8px; }
+.den { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.den .stick { flex: 1; }
+@keyframes storm { 0% { filter: none; } 62% { filter: brightness(1.7); } 65% { filter: none; } 70% { filter: brightness(1.45); } 73% { filter: none; } }
+@keyframes loom { to { transform: scale(1.06); } }
+
+#popover { position: fixed; z-index: 20; width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; display: flex; gap: 12px; padding: 12px; color: var(--ink); background: var(--paper); border: 4px solid var(--ink); border-radius: 14px; box-shadow: 0 0 0 4px var(--gold), 10px 10px 0 4px #0008; animation: slap .2s cubic-bezier(.3, 1.8, .5, 1); }
+#popover .photo { flex: none; width: 110px; height: 150px; object-fit: cover; object-position: top; border: 3px solid var(--ink); border-radius: 8px; transform: rotate(-3deg); }
+#popover h2 { display: block; margin: 0 0 6px; font-size: 24px; color: #b3122a; }
+#popover h2::before, #popover h2::after { content: none; }
+#popover p { margin: 0 0 6px; font-size: 13px; line-height: 1.35; font-weight: 600; }
+#popover.boss { background: #ffe0e0; }
+@keyframes slap { from { transform: scale(1.3) rotate(5deg); opacity: 0; } }
+
+@media (min-width: 900px) {
+  body { height: 100vh; height: 100dvh; overflow: hidden; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, calc(50vw - 400px), 580px); gap: 18px; }
+  .left .pages.alive { flex: 1; }
+  .left .pages.fallen { flex: 0 0 var(--fallen, 25%); }
+}
+@media (max-width: 899px) {
+  main { flex-direction: column-reverse; }
+  .den .stick { flex: none; height: 440px; }
+  .pages { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 248px; }
+  .pages.fallen { grid-auto-rows: 210px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, .boss .panel, .boss .stage img { animation: none !important; transition: none !important; }
+  .stick:hover img, .stick:focus-visible img { transform: none; }
+  .stick:hover, .stick:focus-visible, .stick[aria-expanded="true"] { transform: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Adams <i>v</i> the Final Boss: sticker album</h1>
+  <span class="count" id="count"></span>
+  <p class="verdict" id="verdict"></p>
+  <p class="note" id="note" role="status" hidden></p>
+</header>
+<main>
+  <div class="left" id="left"></div>
+  <div class="den" id="den"></div>
+</main>
+<noscript>Turn JavaScript on to see the results.</noscript>
+<script src="../../snapshot.js?v=10"></script>
+<script src="../../parse.js?v=7"></script>
+<script src="../../adams.js?v=8"></script>
+<script src="../../war.js?v=2"></script>
+<script src="../common.js?v=2"></script>
+<script src="art.js?v=1"></script>
+<script>
+var TORN = ['Swapsie', 'Peeled off', 'Got. Binned.'];
+
+function sticker(person, fallenAt) {
+  var adam = person.adam, state = person.state, boss = adam === BOSS;
+  var slug = adam.image.replace(/^images\/|\.jpg$/g, '');
+  var theme = ART[slug] || {};
+  var button = el('button', '', 'stick' + (boss ? ' boss' : '') + (state.out ? ' out' : ''));
+  button.dataset.who = slug;
+  if (theme.bg) button.style.setProperty('--bg', theme.bg);
+  if (theme.plate) button.style.setProperty('--plate', theme.plate);
+  if (theme.inset && !state.out) button.style.setProperty('--inset', theme.inset);
+  if (state.out) button.style.setProperty('--tilt', [-3, 2.5, -1.5, 3, -2.5][fallenAt % 5] + 'deg');
+
+  var art = el('span', '', 'art'), stage = el('span', '', 'stage'), img = el('img');
+  img.src = 'cut/' + slug + '.webp';
+  img.alt = '';
+  // a new Adam without a cut-out still gets his square photo
+  img.onerror = function () { img.onerror = null; img.src = BASE + adam.image; img.style.objectFit = 'cover'; };
+  stage.append(layer(theme.back), img, layer(theme.front));
+  art.append(el('span', '', 'panel'), stage);
+  var line = state.meet ? 'Boss fight next' : theme.line;
+  if (state.champion) line = 'Champion of the world';
+  if (state.out) art.append(el('span', boss ? 'Slain' : TORN[fallenAt % TORN.length], 'stamp'));
+  else if (line) art.append(el('span', line, 'tag'));
+
+  var cap = el('span', '', 'cap');
+  cap.append(el('span', adam.nickname, 'name'), el('span', state.line, 'match'), el('span', state.sub, 'date'));
+  button.append(art, cap);
+  REVEAL.wire(button, adam);
+  return button;
+}
+
+// the columns and rows that give the biggest pictures in the space there is
+function fit(box) {
+  var cards = box.querySelectorAll('.stick').length;
+  box.querySelectorAll('.empty').forEach(function (e) { e.remove(); });
+  if (innerWidth < 900 || !cards) { box.style.gridTemplateColumns = box.style.gridTemplateRows = ''; return; }
+  var w = box.clientWidth, h = box.clientHeight, gap = 10, best;
+  for (var cols = 1; cols <= cards; cols++) {
+    var rows = Math.ceil(cards / cols);
+    var cw = (w - gap * (cols - 1)) / cols, ch = (h - gap * (rows - 1)) / rows;
+    var caption = Math.max(46, Math.min(cw * .28, 66));
+    var size = cw / ch >= 1.3 ? Math.min(ch, cw * .48 * 1.07) * .95 : Math.min(ch - caption, cw * 1.07);
+    size *= Math.pow(Math.min(1, cw / 125), 2); // names need some width
+    if (!best || size > best.size + 1) best = { cols: cols, rows: rows, size: size, ch: ch };
+  }
+  var widest = Math.round(Math.min(360, Math.max(170, best.ch * 1.1)));
+  box.style.gridTemplateColumns = 'repeat(' + best.cols + ', minmax(0, ' + widest + 'px))';
+  box.style.gridTemplateRows = 'repeat(' + best.rows + ', minmax(0, 1fr))';
+  // a gap in the last row is an unfilled slot in the album
+  if (box.classList.contains('alive') && best.cols * best.rows > cards) {
+    var empty = el('span', '', 'empty');
+    empty.append(el('b', 'Sticker missing'), el('span', 'World champion Adam goes here'));
+    box.append(empty);
+  }
+}
+
+var watch = new ResizeObserver(function (entries) { entries.forEach(function (e) { fit(e.target); }); });
+
+follow(function (war) {
+  document.getElementById('count').textContent = war.alive.length + ' of ' + war.squad.length + ' still stuck in';
+  var verdict = document.getElementById('verdict');
+  verdict.textContent = war.headline;
+  verdict.className = 'verdict' + (war.bad ? ' bad' : '');
+  var note = document.getElementById('note');
+  note.textContent = war.note;
+  note.hidden = !war.note;
+
+  var left = document.getElementById('left');
+  var alive = el('div', '', 'pages alive'), fallen = el('div', '', 'pages fallen');
+  war.alive.forEach(function (p) { alive.append(sticker(p)); });
+  war.out.forEach(function (p, i) { fallen.append(sticker(p, i)); });
+  if (!war.alive.length) alive.append(el('p', 'Squad wiped out. The album is bare.', 'verdict bad'));
+  left.replaceChildren(alive);
+  if (war.out.length) left.append(el('h2', 'Swaps pile: the fallen'), fallen);
+  fallen.style.setProperty('--fallen', !war.alive.length ? '75%' : war.out.length > 8 ? (war.alive.length > 6 ? '40%' : '52%') : '25%');
+
+  document.getElementById('den').replaceChildren(el('span', war.boss.state.out ? 'Boss defeated' : 'End of level boss', 'banner'), sticker(war.boss));
+  watch.disconnect();
+  [alive, fallen].forEach(function (box) { if (box.isConnected) watch.observe(box); });
+});
+</script>
+</body>
+</html>

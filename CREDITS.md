@@ -25,3 +25,9 @@ cropped, saved as WebP), with the same authors and licences. `prototypes/poster/
 is a collage of those cut-outs (duotone, halftone and outlines added; faces and bodies
 unaltered) and is shared under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The cut-outs in `prototypes/stickers/cut/` are also made from the photos above (background and
+stray backdrop lettering removed, cropped and repositioned, white and dark sticker edges added,
+saved as WebP; faces and bodies unaltered), with the same authors. Those made from CC BY-SA
+photos are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the
+rest keep the licences listed above. The drawn backgrounds and props are original.
