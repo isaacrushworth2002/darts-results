@@ -36,7 +36,7 @@ var ADAMS = [
     name: 'Luke Humphries',
     nickname: 'Skinny Adam',
     image: 'images/skinny-adam.jpg',
-    zoom: 1, x: 50, y: 0,
+    zoom: 1.5, x: 50, y: 0,
     profile: [
       'Skinny Adam is from England.',
       'PDC world champion in 2024.'
