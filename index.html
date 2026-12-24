@@ -26,7 +26,7 @@
 
   /* bracket */
   #results { overflow: auto; max-height: 85vh; max-height: 85dvh; border: 2px solid var(--line); border-radius: 8px; margin: .5rem 0; background: #100a22; }
-  .bracket { --col: 17rem; --gap: .75rem; width: max-content; margin: 0 auto; }
+  .bracket { --col: 19rem; --gap: .75rem; width: max-content; margin: 0 auto; }
   .labels, .columns { display: flex; }
   .labels { position: sticky; top: 0; z-index: 1; background: #100a22; border-bottom: 1px solid #ffffff2e; }
   .labels span, .column { width: var(--col); flex: none; }
@@ -35,15 +35,19 @@
   .cell { flex: 1; display: flex; align-items: center; position: relative; }
   /* most matches are background: no box, muted names, the date only on hover */
   .match { position: relative; flex: 1; min-width: 0; margin: 0 var(--gap); border: 1px solid transparent; border-radius: 4px; padding: .1rem .35rem; font-size: .8125rem; line-height: 1.25rem; color: #958eae; }
-  .player { display: flex; justify-content: space-between; gap: .25rem; white-space: nowrap; }
-  .player span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  /* every row is the same height and type size as the one it is paired with */
+  .player { display: flex; justify-content: space-between; align-items: center; gap: .25rem; height: 1.625rem; line-height: 1.625rem; white-space: nowrap; }
+  .player span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .winner { font-weight: 600; color: #cbc6da; }
-  .meta { font-size: .625rem; line-height: .9rem; color: #80799b; }
+  .meta { position: absolute; top: 100%; left: .35rem; right: .35rem; font-size: .625rem; line-height: .9rem; color: #80799b; }
+  /* matches still to be played keep a column for the date, where the scores will go */
+  .pending .player { margin-right: 3.25rem; }
+  .date { position: absolute; top: 0; bottom: 0; right: .35rem; display: flex; align-items: center; font-size: .625rem; white-space: nowrap; color: #958eae; }
   .plain.pending { border: 1px dashed #ffffff1c; }
   .tbc { color: #80799b; }
   @media (hover: hover) { .plain:not(.pending) .meta { opacity: 0; } .plain:hover .meta { opacity: 1; } }
   /* a match with an Adam or the boss in it: the opponent is middle weight */
-  .feature { background: #1d1538; border-color: #6a5d9e; color: #d9d5e8; }
+  .feature { font-size: .875rem; background: #1d1538; border-color: #6a5d9e; color: #d9d5e8; }
   .feature.pending { border-style: dashed; }
   .feature:not(.pending) .meta { display: none; }
   .feature .winner { font-weight: 700; color: #fff; }
@@ -65,13 +69,15 @@
   .column .cell.path::before { border-top-width: 0; }
   /* Adams and the boss fill their row; once beaten they dim and are tagged OUT */
   .adam { display: flex; align-items: center; gap: .35rem; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-  .player.marked { align-items: center; min-height: 1.625rem; margin: 0 -.35rem; padding: 0 .35rem; font-size: .9375rem; font-weight: 800; background: var(--gold); color: #111; }
-  .player.marked + .player.marked { margin-top: 2px; }
+  .player.marked { margin: 0 -.35rem; padding: 0 .35rem; font-weight: 800; background: var(--gold); color: #111; }
+  .pending .player.marked { margin-right: 3.25rem; }
   .player.boss { background: #b3122a; color: #fff; box-shadow: inset 0 0 0 2px #ffcf33; }
   .face { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; object-fit: cover; object-position: top; border: 1px solid #0008; }
-  .marked.winner span:last-child { background: #111; color: #fff; border-radius: 3px; padding: 0 .35rem; }
+  .marked.winner span:last-child { background: #111; color: #fff; border-radius: 3px; line-height: 1.25rem; padding: 0 .35rem; margin-right: -.35rem; }
   .player.marked.out { font-weight: 600; color: #d8c66a; background: #ffd50014; box-shadow: inset 3px 0 0 #8c7a1c; }
   .player.boss.out { color: #ff9aa5; background: #e0142f1c; box-shadow: inset 3px 0 0 #b3122a; }
+  /* a line between two filled rows, drawn so that neither changes size */
+  .player.marked + .player.marked { background-image: linear-gradient(#1d1538 2px, transparent 2px); }
   .out .adam::after { content: "OUT"; font-size: .5625rem; letter-spacing: .08em; line-height: .875rem; padding: 0 .25rem; border: 1px solid; border-radius: 3px; }
   .out .face { filter: grayscale(1) brightness(.8); }
   .photo { object-fit: cover; object-position: top; border-radius: 6px; background: #241b47; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
@@ -227,7 +233,7 @@
 <script src="snapshot.js?v=10"></script>
 <script src="parse.js?v=7"></script>
 <script src="adams.js?v=8"></script>
-<script src="war.js?v=1"></script>
+<script src="war.js?v=2"></script>
 <script>
 (function () {
   var main = document.getElementById('results');
@@ -263,9 +269,10 @@
     var featured = findAdam(m.p1) || findAdam(m.p2);
     var box = el('div', '', 'match ' + (featured ? 'feature' : 'plain') + (m.score ? '' : ' pending'));
     var day = Date.parse(m.day.replace(/^\w+, /, ''));
-    var state = m.score ? '' : day + 864e5 < Date.now() ? ', awaiting result' : ', upcoming';
     box.dataset.id = m.round + '-' + m.slot;
-    box.append(playerRow(m, 0), playerRow(m, 1), el('div', m.date + state, 'meta'));
+    var date = el('div', m.score ? m.date : m.date.replace(' to ', '/'), m.score ? 'meta' : 'date');
+    if (!m.score && day + 864e5 < Date.now()) date.title = 'Awaiting result';
+    box.append(playerRow(m, 0), playerRow(m, 1), date);
     return box;
   }
 
@@ -352,7 +359,7 @@
     if (state.champion) portrait.append(el('span', 'Champion', 'stamp'));
     button.append(portrait, el('span', adam.nickname, 'name'), el('span', state.line, 'line'), el('span', state.sub, 'line sub'));
     if (state.meet) {
-      button.append(el('span', state.meet.next ? 'BOSS FIGHT NEXT' : 'Earliest boss fight: ' + state.meet.round, 'line route'));
+      button.append(el('span', 'BOSS FIGHT NEXT', 'line route'));
     }
     wire(button, adam);
     return button;
@@ -428,7 +435,7 @@
     ADAMS.forEach(function (_, i) { (states[i].out ? out : alive).push(i); });
 
     var squad = el('div', '', 'side squad');
-    squad.append(el('h2', 'The Adams'), health(alive.length + ' of ' + ADAMS.length + ' standing', 'UK times', alive.length, ADAMS.length));
+    squad.append(el('h2', 'The Adams'), health(alive.length + ' of ' + ADAMS.length + ' standing', '', alive.length, ADAMS.length));
     if (alive.length) {
       var list = roster(alive, people, states);
       squad.append(list);

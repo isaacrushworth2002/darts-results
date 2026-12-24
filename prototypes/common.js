@@ -94,7 +94,7 @@ function tile(person) {
   if (state.champion) portrait.append(el('span', 'Champion', 'stamp'));
   button.append(portrait, el('span', adam.nickname, 'name'), el('span', state.line, 'line'), el('span', state.sub, 'line sub'));
   if (state.meet) {
-    button.append(el('span', state.meet.next ? 'BOSS FIGHT NEXT' : 'Earliest boss fight: ' + state.meet.round, 'line route'));
+    button.append(el('span', 'BOSS FIGHT NEXT', 'line route'));
   }
   REVEAL.wire(button, adam);
   return button;

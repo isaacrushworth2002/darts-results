@@ -205,8 +205,8 @@ body:has(#view-adams:not([hidden])) { display: block; height: auto; }
 <script src="../../snapshot.js?v=9"></script>
 <script src="../../parse.js?v=7"></script>
 <script src="../../adams.js?v=7"></script>
-<script src="../../war.js?v=1"></script>
-<script src="../common.js?v=1"></script>
+<script src="../../war.js?v=2"></script>
+<script src="../common.js?v=2"></script>
 <script>
 function roster(people) {
   var list = el('div', '', 'roster');
@@ -227,7 +227,7 @@ follow(function (war) {
   status.hidden = !war.note;
   var squad = el('div', '', 'side squad'), den = el('div', '', 'side den'), arena = el('div', '', 'arena'), vs = el('div', 'VS', 'vs');
   var alive = war.alive.length, out = war.boss.state.out;
-  squad.append(el('h2', 'The Adams'), health(alive + ' of ' + war.squad.length + ' standing', 'UK times', alive, war.squad.length));
+  squad.append(el('h2', 'The Adams'), health(alive + ' of ' + war.squad.length + ' standing', '', alive, war.squad.length));
   if (alive) {
     var list = roster(war.alive);
     list.style.setProperty('--across', alive <= 5 ? alive : Math.ceil(alive / 2));

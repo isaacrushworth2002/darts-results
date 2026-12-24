@@ -33,12 +33,6 @@ function display(name) {
   return adam ? adam.nickname : name;
 }
 
-// a session start from the article, such as ['evening', '19:00']; GMT is UK time during the event
-function sessionText(session) {
-  var t = session[1].split(':'), h = Number(t[0]);
-  return session[0] + ' session from ' + (h % 12 || 12) + (t[1] === '00' ? '' : ':' + t[1]) + (h < 12 ? 'am' : 'pm');
-}
-
 var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // never offers a time that has passed as if the match were still to come
@@ -49,7 +43,7 @@ function schedule(m) {
   var label = new Date(day).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }) + ' ' + d[1] + ' ' + d[2].slice(0, 3);
   if (m.session) {
     var t = m.session[1].split(':');
-    if (now < day + (t[0] * 60 + Number(t[1])) * 6e4) return label + ', ' + sessionText(m.session);
+    if (now < day + (t[0] * 60 + Number(t[1])) * 6e4) return label + ', ' + m.session[0] + ' session';
     return now < day + 864e5 ? (m.session[0] === 'evening' ? 'Tonight' : 'Today') + ', no result yet' : 'Awaiting result';
   }
   return now < day + 864e5 ? (m.date.indexOf(' to ') < 0 ? label : m.date) + ', time TBC' : 'Awaiting result';
@@ -88,19 +82,16 @@ function standing(adam, matches) {
   return { line: 'Won ' + round + ' ' + result, sub: 'Next match TBC' };
 }
 
-// the first round in which the two could be drawn into the same match, from their places in the bracket
-function meeting(a, b, matches) {
+// the match in which the two meet, if it is certain to be the next one for both of them
+function nextMeeting(a, b, matches) {
   var x = position(a, matches), y = position(b, matches);
   if (!x || !y) return null;
-  for (var k = Math.max(x.k, y.k); k < ROUNDS.length; k++) {
-    var slot = x.m.slot >> (k - x.k);
-    if (slot !== y.m.slot >> (k - y.k)) continue;
-    // certain only if this is the next match for both of them
-    var next = k === x.k + (x.m.score ? 1 : 0) && k === y.k + (y.m.score ? 1 : 0);
-    var match = matches.find(function (m) { return m.round === ROUNDS[k][0] && m.slot === slot; });
-    return { next: next, round: ROUNDS[k][2], when: match ? schedule(match) : '' };
-  }
-  return null;
+  var k = x.k + (x.m.score ? 1 : 0);
+  if (k !== y.k + (y.m.score ? 1 : 0) || k >= ROUNDS.length) return null;
+  var slot = x.m.slot >> (k - x.k);
+  if (slot !== y.m.slot >> (k - y.k)) return null;
+  var match = matches.find(function (m) { return m.round === ROUNDS[k][0] && m.slot === slot; });
+  return { when: match ? schedule(match) : '' };
 }
 
 // the headline: what the results so far mean for the war
@@ -113,7 +104,7 @@ function verdict(states) {
   if (boss.out && boss.by) return [boss.by + ' has slain the Final Boss'];
   if (!alive) return [boss.out ? 'Squad wiped out. Boss down too. Total carnage.' : 'Squad wiped out. The Boss still stands.', 'bad'];
   if (boss.out) return ['The Boss has fallen, and not to an Adam. The crown is up for grabs.'];
-  var next = squad.findIndex(function (s) { return s.meet && s.meet.next; });
+  var next = squad.findIndex(function (s) { return s.meet; });
   if (next >= 0) return ['Boss fight: ' + ADAMS[next].nickname + ' v The Final Boss. ' + squad[next].meet.when, 'bad'];
   return ['The most important event in sporting history'];
 }
@@ -123,7 +114,7 @@ function warStates(matches) {
   var states = ADAMS.concat(BOSS).map(function (a) { return standing(a, matches); });
   var boss = states[states.length - 1];
   states.slice(0, -1).forEach(function (state, i) {
-    if (!state.out && !state.champion && !boss.out && !boss.champion) state.meet = meeting(ADAMS[i], BOSS, matches);
+    if (!state.out && !state.champion && !boss.out && !boss.champion) state.meet = nextMeeting(ADAMS[i], BOSS, matches);
   });
   return { states: states, headline: verdict(states) };
 }
