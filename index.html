@@ -164,7 +164,7 @@
     .vs { z-index: 1; font-size: 3.5rem; }
     .roster { grid-template-columns: repeat(var(--across), minmax(0, 14rem)); grid-template-rows: repeat(var(--rows), minmax(0, 27rem)); justify-content: center; align-content: center; gap: .5rem; flex: 1 1 0; min-height: 0; }
     .squad .tile { font-size: .75rem; }
-    .squad .name + .line { min-height: 2.5em; }
+    .squad .roster:not(.wide) .line.sub { padding: 0; font-size: .6875rem; }
     .squad .portrait, .den .tile.boss .portrait { flex: 1 1 0; height: auto; min-height: 2.5rem; }
     .squad .portrait img, .den .tile.boss .portrait img { position: absolute; inset: 0; }
     /* never wider than the photo itself, so a short box keeps the whole face */
@@ -177,7 +177,6 @@
     .squad .roster.wide .tile { display: grid; grid-template-columns: var(--photo) minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto) 1fr; column-gap: .25rem; padding: 0; text-align: left; }
     .squad .roster.wide .tile > * { grid-column: 2; }
     .squad .roster.wide .portrait { grid-column: 1; grid-row: 1 / -1; min-height: 0; margin: 0; }
-    .squad .roster.wide .name + .line { min-height: 0; }
     .squad .roster.wide .stamp { font-size: 1rem; border-width: 2px; }
     .squad .roster.wide .tile { font-size: .6875rem; line-height: 1.2; }
     .squad .roster.wide .name { grid-row: 2; font-size: .875rem; line-height: 1.15; }
