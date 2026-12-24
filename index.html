@@ -165,6 +165,12 @@
     .roster { grid-template-columns: repeat(var(--across), minmax(0, 14rem)); grid-template-rows: repeat(var(--rows), minmax(0, 27rem)); justify-content: center; align-content: center; gap: .5rem; flex: 1 1 0; min-height: 0; }
     .squad .tile { font-size: .75rem; }
     .squad .roster:not(.wide) .line.sub { padding: 0; font-size: .6875rem; }
+    /* tall upright cards: the name sits on the foot of the photo, leaving two tight lines under it */
+    .squad .roster.named .tile { padding-bottom: .25rem; }
+    .squad .roster.named .portrait { margin: 0; }
+    .squad .roster.named .name { position: relative; z-index: 1; margin-top: -2rem; padding-top: .5rem; font-size: 1.25rem; line-height: 1.5rem; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 8px #000; background: linear-gradient(#241b4700, #241b47); }
+    .squad .roster.named .line { padding: 0 .2rem; line-height: .9375rem; white-space: nowrap; }
+    .squad .roster.named .line.sub { line-height: .875rem; }
     .squad .portrait, .den .tile.boss .portrait { flex: 1 1 0; height: auto; min-height: 2.5rem; }
     .squad .portrait img, .den .tile.boss .portrait img { position: absolute; inset: 0; }
     /* never wider than the photo itself, so a short box keeps the whole face */
@@ -210,6 +216,8 @@
     .tile:hover, .tile:focus-visible, .tile[aria-expanded="true"] { transform: none; }
     .vs, .stamp, .tile.boss .portrait img, #popover, #popover.fighter p { animation: none; }
   }
+  /* narrow cards always break in the same place, so they all stand the same height */
+  @media (max-width: 899px) { .squad .name, .squad .line > span { display: block; white-space: nowrap; } .squad .line { padding: 0; letter-spacing: -.01em; } }
   @media (max-width: 899px) { .den .tile.boss .portrait { height: 18rem; } .den .tile.boss .portrait img { object-position: 50% 35%; } }
 </style>
 </head>
@@ -356,12 +364,37 @@
     if (adam === BOSS && !state.out && !state.champion) portrait.append(el('span', '', 'lock'));
     if (state.out) portrait.append(el('span', adam === BOSS && state.by ? 'Slain' : 'K.O.', 'stamp'));
     if (state.champion) portrait.append(el('span', 'Champion', 'stamp'));
-    button.append(portrait, el('span', adam.nickname, 'name'), el('span', state.line, 'line'), el('span', state.sub, 'line sub'));
+    var match = el('span', state.line, 'line'), date = el('span', state.sub, 'line sub');
+    if (adam !== BOSS && !state.out) {
+      halves(match, / (?=v )/);
+      halves(date, /, /);
+    }
+    button.append(portrait, el('span', adam.nickname, 'name'), match, date);
     if (state.meet) {
       button.append(el('span', 'BOSS FIGHT NEXT', 'line route'));
     }
     wire(button, adam);
     return button;
+  }
+
+  // the same words as two spans, which narrow screens stack
+  function halves(line, at) {
+    var text = line.textContent, found = text.match(at);
+    if (!found) return;
+    var cut = found.index + found[0].length;
+    line.replaceChildren(el('span', text.slice(0, cut)), el('span', text.slice(cut)));
+  }
+
+  // a long name or opponent gets smaller type instead of a second line or a clipped end
+  function squeeze(list) {
+    var narrow = window.innerWidth < 900;
+    var lines = list.querySelectorAll(narrow ? '.name, .line > span' : '.name, .line');
+    Array.prototype.forEach.call(lines, function (line) {
+      line.style.fontSize = '';
+      if (!(narrow || list.classList.contains('named')) || !line.clientWidth || line.scrollWidth <= line.clientWidth) return;
+      var size = parseFloat(getComputedStyle(line).fontSize);
+      line.style.fontSize = Math.floor(size * line.clientWidth / line.scrollWidth * 10) / 10 + 'px';
+    });
   }
 
   function health(label, note, on, total) {
@@ -384,6 +417,8 @@
     var n = list.children.length, width = list.clientWidth, height = list.clientHeight, gap = 8, best = null;
     if (window.innerWidth < 900 || !width || !height) return;
     function apply(c) {
+      list.classList.remove('named');
+      Array.prototype.forEach.call(list.querySelectorAll('.name, .line, .line > span'), function (line) { line.style.fontSize = ''; });
       list.classList.toggle('wide', c.wide);
       list.style.setProperty('--across', c.across);
       list.style.setProperty('--rows', Math.ceil(n / c.across));
@@ -412,9 +447,16 @@
       });
     }
     apply(best);
+    // only where the photo is tall enough for a name to sit below the face
+    list.classList.toggle('named', !best.wide && list.firstElementChild.firstElementChild.clientHeight >= 150);
   }
 
-  var resized = new ResizeObserver(function (entries) { fit(entries[0].target); });
+  var resized = new ResizeObserver(function (entries) {
+    var list = entries[0].target;
+    fit(list);
+    squeeze(list);
+    document.fonts.ready.then(function () { squeeze(list); });
+  });
 
   function renderAdams(matches) {
     var section = document.getElementById('view-adams');
