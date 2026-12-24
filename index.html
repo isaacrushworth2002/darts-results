@@ -84,6 +84,8 @@
   .out .adam::after { content: "OUT"; font-size: .5625rem; letter-spacing: .08em; line-height: .875rem; padding: 0 .25rem; border: 1px solid; border-radius: 3px; }
   .out .face { filter: grayscale(1) brightness(.8); }
   .photo { object-fit: cover; object-position: top; border-radius: 6px; background: #241b47; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .75rem; }
+  .framed { display: block; overflow: hidden; }
+  .framed img { display: block; flex: none; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   #popover { position: fixed; z-index: 10; box-sizing: border-box; width: min(22rem, 100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; display: flex; gap: .75rem; padding: .75rem; background: #15102b; border: 3px solid var(--gold); border-radius: 8px; box-shadow: 0 6px 30px #000c; font-size: .8125rem; animation: enter .18s ease-out; }
   #popover[hidden] { display: none; }
   #popover .photo { width: 5.5rem; height: 7.5rem; flex: none; }
@@ -242,7 +244,7 @@
 <noscript>No JavaScript, no war. Turn it on to see the results.</noscript>
 <script src="snapshot.js?v=10"></script>
 <script src="parse.js?v=7"></script>
-<script src="adams.js?v=8"></script>
+<script src="adams.js?v=9"></script>
 <script src="war.js?v=2"></script>
 <script>
 (function () {
@@ -261,7 +263,7 @@
       var face = el('img', '', 'face');
       face.src = adam.image;
       face.alt = '';
-      button.append(face, adam.nickname);
+      button.append(framed(face, adam), adam.nickname);
       button.type = 'button';
       button.dataset.key = m.round + '-' + m.slot + '-' + i;
       button.setAttribute('aria-haspopup', 'dialog');
@@ -336,12 +338,34 @@
     renderAdams(matches);
   }
 
+  // zoom, x and y from adams.js; anything missing or out of range leaves the stylesheet's crop alone
+  function crop(img, adam) {
+    function setting(v, min, max, normal) { return typeof v === 'number' && v >= min && v <= max ? v : normal; }
+    var zoom = setting(adam.zoom, 1, 3, 1), x = setting(adam.x, 0, 100, 50), y = setting(adam.y, 0, 100, 0);
+    var point = x + '% ' + y + '%';
+    if (x !== 50 || y !== 0) img.style.objectPosition = point;
+    if (zoom !== 1) {
+      img.style.scale = zoom;
+      img.style.transformOrigin = point;
+    }
+    return zoom !== 1;
+  }
+
+  // a zoomed photo with no clipping parent of its own gets one, which takes over its class
+  function framed(img, adam) {
+    if (!crop(img, adam)) return img;
+    var box = el('i', '', img.className + ' framed');
+    img.className = '';
+    box.append(img);
+    return box;
+  }
+
   function photo(adam) {
     if (!adam.image) return el('div', 'No photo', 'photo');
     var img = el('img', '', 'photo');
     img.src = adam.image;
     img.alt = adam.nickname;
-    return img;
+    return framed(img, adam);
   }
 
   function details(adam, id) {
@@ -363,6 +387,7 @@
     var img = el('img');
     if (adam.image) img.src = adam.image;
     img.alt = '';
+    crop(img, adam);
     portrait.append(img);
     if (adam === BOSS && !state.out && !state.champion) portrait.append(el('span', '', 'lock'));
     if (state.out) portrait.append(el('span', adam === BOSS && state.by ? 'Slain' : 'K.O.', 'stamp'));

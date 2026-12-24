@@ -1,10 +1,16 @@
 // The list of Adams. "name" must match the player's name in the draw and is never shown.
 // Leave "image" empty to show a placeholder.
+// Photo crop, one line under each image:
+//   zoom  1 is normal, bigger is closer in (up to 3)
+//   x     0 to 100, the point to zoom on. Bigger shows more of the right of the photo
+//   y     0 to 100, the same downwards. Bigger shows more of the bottom of the photo
+// At zoom 1, x or y only moves a photo that is being trimmed on that side.
 var ADAMS = [
   {
     name: 'James Wade',
     nickname: 'OG Adam',
     image: 'images/og-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'THE CLASSIC. THE OG.',
       'ELEVEN TIME major champion of the world',
@@ -18,6 +24,7 @@ var ADAMS = [
     name: 'Gary Anderson',
     nickname: 'Adam',
     image: 'images/adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'ONLY ONE OF TWO DARTS PLAYERS TO LOOK ENOUGH LIKE ADAM TO BE NICKNAMED SIMPLY "ADAM"',
       'FAR AND AWAY THE BEST ADAM',
@@ -29,6 +36,7 @@ var ADAMS = [
     name: 'Luke Humphries',
     nickname: 'Skinny Adam',
     image: 'images/skinny-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'Skinny Adam is from England.',
       'PDC world champion in 2024.'
@@ -38,6 +46,7 @@ var ADAMS = [
     name: 'Beau Greaves',
     nickname: 'Female Adam',
     image: 'images/female-adam.jpg',
+    zoom: 1.4, x: 50, y: 4,
     profile: [
       'FOR THE FIRST TIME: FEMALE ADAM',
       'ORIGINATING FROM THE BIRTHPLACE OF HUMANITY, DONCASTER',
@@ -50,6 +59,7 @@ var ADAMS = [
     name: 'Michael Smith',
     nickname: 'Spicy Adam',
     image: 'images/spicy-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'SPICY ADAM MAKES HIS RETURN',
       '2023 CHAMPION OF THE WORLDDDDDD',
@@ -61,6 +71,7 @@ var ADAMS = [
     name: 'Michael van Gerwen',
     nickname: 'Bald Adam',
     image: 'images/bald-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'ARGUABLY NOT THAT MUCH LIKE ADAM',
       'BUT PROBABLY THE BEST DARTS PLAYER WE\u2019VE LABELLED',
@@ -74,6 +85,7 @@ var ADAMS = [
     name: 'Peter Wright',
     nickname: 'Crack Head Adam',
     image: 'images/crack-head-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'BUT WAIT, THERE\u2019S MORE',
       'TWO TIME WORLD CHAMPION',
@@ -85,6 +97,7 @@ var ADAMS = [
     name: 'Gian van Veen',
     nickname: 'Confused Adam',
     image: 'images/confused-adam.jpg',
+    zoom: 1.08, x: 50, y: 6,
     profile: [
       'CONFUSED ADAM. NOBODY IS MORE SURPRISED BY THE SECOND WORD THAN HIM',
       'TWO TIME WORLD YOUTH CHAMPION, BACK TO BACK',
@@ -97,6 +110,7 @@ var ADAMS = [
     name: 'Stephen Bunting',
     nickname: 'Scouse Adam',
     image: 'images/scouse-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'BORN IN LIVERPOOL, BUILT IN LIVERPOOL: SCOUSE ADAM',
       'CHAMPION OF THE WORLD IN 2014, THE BDO ONE, AND IT COUNTS',
@@ -109,6 +123,7 @@ var ADAMS = [
     name: 'Damon Heta',
     nickname: 'Moustache Adam',
     image: 'images/moustache-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'THE HANDLEBAR HAS ENTERED THE BUILDING',
       'ALL THE WAY FROM PERTH, AUSTRALIA',
@@ -121,6 +136,7 @@ var ADAMS = [
     name: 'Ryan Searle',
     nickname: 'Jake Adam Love Child',
     image: 'images/jake-adam-love-child.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'WHEN A JAKE AND AN ADAM LOVE EACH OTHER VERY MUCH',
       'THE HAIR. THE HEIR. THE LOVE CHILD',
@@ -133,6 +149,7 @@ var ADAMS = [
     name: 'Cam Crabtree',
     nickname: 'Ginger Adam',
     image: 'images/ginger-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'UNLEASH THE FLOWING GINGER LOCKS',
       'BORN IN LONDON IN 2003',
@@ -145,6 +162,7 @@ var ADAMS = [
     name: 'Man Lok Leung',
     nickname: 'Asian Adam',
     image: 'images/asian-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'BLOND ON TOP, DARK UNDERNEATH, DANGEROUS THROUGHOUT',
       'NINE PDC ASIAN TOUR TITLES',
@@ -157,6 +175,7 @@ var ADAMS = [
     name: 'Adam Gawlas',
     nickname: 'Actual Adam',
     image: 'images/actual-adam.jpg',
+    zoom: 1, x: 50, y: 0,
     profile: [
       'NOT A LOOKALIKE. NOT A THEORY. HE IS ACTUALLY CALLED ADAM',
       'FROM T\u0158INEC, CZECH REPUBLIC',
@@ -172,6 +191,7 @@ var BOSS = {
   name: 'Luke Littler',
   nickname: 'Luke Littler (Final Boss)',
   image: 'images/final-boss.jpg',
+  zoom: 1, x: 50, y: 0,
   profile: [
     'LADIES AND GENTLEMEN, IN THE RED CORNER',
     'TWO TIME CHAMPION OF THE WORLD, BACK TO BACK',
