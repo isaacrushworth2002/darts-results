@@ -149,7 +149,7 @@ var ADAMS = [
     name: 'Cam Crabtree',
     nickname: 'Ginger Adam',
     image: 'images/ginger-adam.jpg',
-    zoom: 1, x: 50, y: 0,
+    zoom: 1.5, x: 50, y: 0,
     profile: [
       'UNLEASH THE FLOWING GINGER LOCKS',
       'BORN IN LONDON IN 2003',
