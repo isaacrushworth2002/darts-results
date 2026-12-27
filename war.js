@@ -42,17 +42,47 @@ var STARTS = {
   '3 January 2027 evening': '20:00'
 };
 
-// the UK clock time of a match: exact for the first of a session, "about" for those after it
+// KEPT BY HAND: published Round 3 match slots (UK time), from Sky Sport Germany's schedule
+// https://sport.sky.de/mehr-sportarten/artikel/darts-wm-spielplan-teilnehmer-live-uebertragung-und-ticker/12763936/34969
+// A slot applies only to these two players on this date. Anything not listed is estimated.
+var SLOTS = [
+  ['27 December 2026', 'Martin Schindler', 'Krzysztof Ratajski', '19:15'],
+  ['27 December 2026', 'Beau Greaves', 'Jack Drayton', '20:45'],
+  ['27 December 2026', 'Luke Littler', 'Scott Williams', '22:15'],
+  ['28 December 2026', 'Alan Soutar', 'Niko Springer', '12:45'],
+  ['28 December 2026', 'Archie Self', 'Andrew Gilding', '14:15'],
+  ['28 December 2026', 'Justin Hood', 'Gary Anderson', '15:45'],
+  ['28 December 2026', 'Ross Smith', 'Niels Zonneveld', '19:15'],
+  ['28 December 2026', 'Luke Humphries', 'Ritchie Edhouse', '20:45'],
+  ['28 December 2026', 'Gian van Veen', 'Daryl Gurney', '22:15'],
+  ['29 December 2026', 'Cam Crabtree', 'Man Lok Leung', '12:45'],
+  ['29 December 2026', 'Max Hopp', 'Dave Chisnall', '14:15'],
+  ['29 December 2026', 'Stephen Bunting', 'Raymond van Barneveld', '15:45'],
+  ['29 December 2026', 'Michael van Gerwen', 'Ryan Joyce', '19:15']
+];
+// published slots put the first match this many minutes after the session starts
+var FIRST_MATCH = 15;
+
+function slot(date, m) {
+  var found = m.p1 && m.p2 && SLOTS.find(function (s) {
+    var pair = [normalise(s[1]), normalise(s[2])];
+    return s[0] === date && pair.indexOf(normalise(m.p1)) >= 0 && pair.indexOf(normalise(m.p2)) >= 0;
+  });
+  return found && found[3];
+}
+
+// the UK clock time of a match, always approximate as matches run back to back
 function kickOff(m) {
   var d = m.day.match(/(\d+) (\w+) (\d{4})/);
   if (!d || !m.session) return null;
-  var t = (STARTS[d[1] + ' ' + d[2] + ' ' + d[3] + ' ' + m.session[0]] || m.session[1]).split(':');
-  var mins = t[0] * 60 + Number(t[1]), known = typeof m.after === 'number';
-  if (known && m.after) mins = Math.round((mins + m.after) / 30) * 30;
+  var date = d[1] + ' ' + d[2] + ' ' + d[3], published = slot(date, m);
+  var t = (published || STARTS[date + ' ' + m.session[0]] || m.session[1]).split(':');
+  var mins = t[0] * 60 + Number(t[1]), known = published || typeof m.after === 'number';
+  if (!published && known) mins = Math.round((mins + FIRST_MATCH + m.after) / 15) * 15;
   var h = Math.floor(mins / 60), min = mins % 60;
   var clock = (h % 12 || 12) + (min ? '.' + (min < 10 ? '0' : '') + min : '') + (h < 12 ? 'am' : 'pm');
   // UK time is GMT for the whole tournament, so this holds in any viewer's timezone
-  return { at: Date.UTC(d[3], MONTHS.indexOf(d[2]), d[1]) + mins * 6e4, text: (!known ? 'from ' : m.after ? 'about ' : '') + clock };
+  return { at: Date.UTC(d[3], MONTHS.indexOf(d[2]), d[1]) + mins * 6e4, text: (known ? 'about ' : 'from ') + clock };
 }
 
 // never offers a time that has passed as if the match were still to come

@@ -3,8 +3,8 @@
 (function (root) {
   var SETS_TO_WIN = { '1': 3, '2': 3, '3': 4, '4': 4, QF: 5, SF: 6, F: 7 };
 
-  // minutes to allow for a match of each round before the next one in the same session starts
-  var MINUTES = { '1': 60, '2': 60, '3': 90, '4': 90, QF: 90, SF: 120, F: 0 };
+  // minutes between published match slots: best of 5 sets 60, best of 7 90, best of 9 and 11 120
+  var MINUTES = { '1': 60, '2': 60, '3': 90, '4': 90, QF: 120, SF: 120, F: 0 };
 
   function parseSchedule(wikitext) {
     var start = wikitext.search(/^==\s*Schedule\s*==/m);
