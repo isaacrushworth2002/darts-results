@@ -24,6 +24,19 @@ function normalise(name) {
   return name.replace(/\s*\([^)]*\)$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
+// players.js has photos of other players, so a new Adam needs only a name and a nickname
+function photoOf(name) {
+  if (!name || typeof PHOTOS === 'undefined') return '';
+  var wanted = normalise(name);
+  var key = Object.keys(PHOTOS).find(function (k) { return normalise(k) === wanted; });
+  return key ? PHOTOS[key] : '';
+}
+
+ADAMS.forEach(function (adam) {
+  adam.image = adam.image || photoOf(adam.name);
+  adam.profile = adam.profile || [];
+});
+
 function findAdam(name) {
   return name && ADAMS.concat(BOSS).find(function (a) { return normalise(a.name) === normalise(name); });
 }

@@ -51,6 +51,8 @@
   .player { display: flex; justify-content: space-between; align-items: center; gap: .25rem; height: 1.625rem; line-height: 1.625rem; white-space: nowrap; }
   .player span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .winner { font-weight: 600; color: #cbc6da; }
+  /* a player with a photo can be hovered or tapped, and looks like any other */
+  .who { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; outline-offset: -2px; }
   .meta { position: absolute; top: 100%; left: .35rem; right: .35rem; font-size: .625rem; line-height: .9rem; color: #80799b; }
   /* matches still to be played keep a column for the date, where the scores will go */
   .pending .player { margin-right: 3.25rem; }
@@ -101,6 +103,10 @@
   #popover p { margin: 0 0 .3rem; color: inherit; font-size: inherit; }
   #popover h2 { font-size: 1.2rem; line-height: 1.15; margin: 0 0 .4rem; color: var(--gold); }
   #popover.boss { background: #8c0d20; }
+  /* another player: just the photo and the name */
+  #popover.card { flex-direction: column; align-items: center; width: 12rem; gap: .5rem; text-align: center; }
+  #popover.card .photo { width: 100%; height: 14rem; }
+  #popover.card h2 { margin: 0; }
   #popover.fighter { width: min(25rem, 100% - 1rem); }
   #popover.fighter .photo { width: 7rem; height: 10rem; }
   #popover.fighter p { animation: line-in .2s ease-out backwards; animation-delay: calc(var(--i, 0) * 60ms); }
@@ -257,8 +263,9 @@
 <noscript>No JavaScript, no war. Turn it on to see the results.</noscript>
 <script src="snapshot.js?v=11"></script>
 <script src="parse.js?v=9"></script>
-<script src="adams.js?v=9"></script>
-<script src="war.js?v=5"></script>
+<script src="players.js?v=1"></script>
+<script src="adams.js?v=10"></script>
+<script src="war.js?v=6"></script>
 <script>
 (function () {
   var main = document.getElementById('results');
@@ -268,7 +275,8 @@
     var won = m.score && m.score[i] > m.score[1 - i];
     var row = el('div', '', 'player' + (won ? ' winner' : '') + (name ? '' : ' tbc'));
     var adam = findAdam(name);
-    var label = el('span', adam ? '' : name || 'TBC');
+    var picture = !adam && photoOf(name);
+    var label = el('span', adam || picture ? '' : name || 'TBC');
     if (adam) {
       row.className += ' marked' + (adam === BOSS ? ' boss' : '') + (m.score && !won ? ' out' : '');
       // the nickname replaces the name on screen only; the match data keeps names as drawn
@@ -283,6 +291,14 @@
       button.setAttribute('aria-expanded', 'false');
       wire(button, adam);
       label.append(button);
+    } else if (picture) {
+      var who = el('button', name, 'who');
+      who.type = 'button';
+      who.dataset.key = m.round + '-' + m.slot + '-' + i;
+      who.setAttribute('aria-haspopup', 'dialog');
+      who.setAttribute('aria-expanded', 'false');
+      wire(who, { nickname: name, image: picture, profile: [], player: true });
+      label.append(who);
     } else {
       label.title = name;
     }
@@ -591,6 +607,7 @@
     text.querySelectorAll('p').forEach(function (p, i) { p.style.setProperty('--i', i); });
     popover.replaceChildren(photo(adam), text);
     popover.classList.toggle('boss', adam === BOSS);
+    popover.classList.toggle('card', !!adam.player);
     popover.classList.toggle('fighter', !main.contains(button));
     popover.hidden = false;
     var img = popover.querySelector('img');

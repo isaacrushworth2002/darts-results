@@ -7,9 +7,9 @@ Results are fetched in the browser from the
 and refreshed every five minutes. `snapshot.js` is a saved copy used if that fails.
 Next match dates and session times on the Adams tab come from the same article.
 
-To add an Adam, add one entry to `adams.js` and one freely licensed photo to `images/`,
-and record the photo's author, licence, source and changes in `CREDITS.md`. Name the image
-after the nickname. The player the Adams have to beat is `BOSS` in the same file.
+To add an Adam, add one entry to `adams.js` with a `name` and a `nickname`. A photo is picked
+up from `players.js` if there is one; otherwise set `image` and record the photo in `CREDITS.md`.
+The player the Adams have to beat is `BOSS` in the same file.
 
 Match data is from Wikipedia contributors, under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

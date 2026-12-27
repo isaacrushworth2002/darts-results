@@ -1,5 +1,8 @@
 // The list of Adams. "name" must match the player's name in the draw and is never shown.
-// Leave "image" empty to show a placeholder.
+// To make a new Adam, paste a line like this just under "var ADAMS = [":
+//   { name: 'Name As In The Draw', nickname: 'Something Adam' },
+// A photo is picked up by itself if players.js has one. "profile" lines can be added later.
+// Without "image", and with no photo in players.js, a placeholder is shown.
 // Photo crop, one line under each image:
 //   zoom  1 is normal, bigger is closer in (up to 3)
 //   x     0 to 100, the point to zoom on. Bigger shows more of the right of the photo
