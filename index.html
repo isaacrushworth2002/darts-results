@@ -16,7 +16,13 @@
   header { text-align: center; }
   .watch { display: inline-block; padding: .2rem .9rem; font: 400 1.05rem var(--poster); letter-spacing: .03em; text-transform: uppercase; text-decoration: none; color: var(--gold); border: 2px solid var(--gold); border-radius: 999px; }
   .watch:hover, .watch:focus-visible { background: var(--gold); color: #111; }
-  @media (min-width: 1100px) { header { position: relative; } .watch { position: absolute; right: 0; bottom: .1rem; } }
+  .headline { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem .8rem; margin-top: .3rem; }
+  .next { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .1rem .7rem; margin: 0; padding: .25rem .9rem .25rem .3rem; font: 400 1.4rem/1.25 var(--poster); letter-spacing: .03em; text-transform: uppercase; color: #111; background: var(--gold); border-radius: 8px; box-shadow: 4px 4px 0 var(--red); }
+  .next[hidden] { display: none; }
+  .next b { font-weight: 400; color: #fff; background: var(--red); padding: 0 .6rem; border-radius: 5px; animation: next-up 1.2s ease-in-out infinite alternate; }
+  .next .time { font-size: .8em; }
+  @keyframes next-up { to { box-shadow: 0 0 14px 3px var(--red); } }
+  @media (max-width: 599px) { .next { flex-direction: column; font-size: 1.25rem; padding: .3rem .8rem; } }
   h1 { font-size: clamp(1.9rem, 4.6vw, 3.1rem); line-height: 1.1; margin: 0; text-shadow: 3px 3px 0 #000, 0 0 24px #8a5cff; }
   h1 span { display: inline-block; }
   h1 .them { color: var(--gold); }
@@ -222,7 +228,7 @@
   @media (prefers-reduced-motion: reduce) {
     .tile { transition: none; }
     .tile:hover, .tile:focus-visible, .tile[aria-expanded="true"] { transform: none; }
-    .vs, .stamp, .tile.boss .portrait img, #popover, #popover.fighter p { animation: none; }
+    .vs, .stamp, .next b, .tile.boss .portrait img, #popover, #popover.fighter p { animation: none; }
   }
   /* narrow cards always break in the same place, so they all stand the same height */
   @media (max-width: 899px) { .squad .name, .squad .line > span { display: block; white-space: nowrap; } .squad .line { padding: 0; letter-spacing: -.01em; } }
@@ -234,7 +240,10 @@
 <p>World Darts Championship 2026/27 · Alexandra Palace · <span style="white-space: nowrap">11 December to 3 January</span></p>
 <h1><span class="them">The Adams</span> <span class="versus">vs</span> <span class="him">Luke Littler (Final Boss)</span></h1>
 <p id="status" role="status">Summoning the carnage...</p>
-<a class="watch" href="http://www.fawanews.sc/Darts%20PDC%20World%20Championship_10.html" target="_blank" rel="noopener">Watch here</a>
+<div class="headline">
+  <p id="next" class="next" hidden><b></b> <span class="who"></span> <span class="time"></span></p>
+  <a class="watch" href="http://www.fawanews.sc/Darts%20PDC%20World%20Championship_10.html" target="_blank" rel="noopener">Watch here</a>
+</div>
 </header>
 <nav aria-label="Views">
   <a href="#bracket" id="tab-bracket">Bracket <small>ROAD TO GLORY</small></a>
@@ -249,7 +258,7 @@
 <script src="snapshot.js?v=11"></script>
 <script src="parse.js?v=9"></script>
 <script src="adams.js?v=9"></script>
-<script src="war.js?v=4"></script>
+<script src="war.js?v=5"></script>
 <script>
 (function () {
   var main = document.getElementById('results');
@@ -655,6 +664,16 @@
   var shown = SNAPSHOT;
   var live = false;
 
+  function renderNext() {
+    var box = document.getElementById('next');
+    var next = nextUp(shown.matches, Date.now());
+    box.hidden = !next;
+    if (!next) return;
+    box.querySelector('b').textContent = next.label;
+    box.querySelector('.who').textContent = next.who;
+    box.querySelector('.time').textContent = next.when + (next.count ? ' \u00b7 ' + next.count : '');
+  }
+
   function setStatus(text) {
     var status = document.getElementById('status');
     status.textContent = text;
@@ -667,6 +686,7 @@
         shown = data;
         live = true;
         render(data.matches);
+        renderNext();
         setStatus('');
       })
       .catch(function (err) {
@@ -677,10 +697,12 @@
   }
 
   render(SNAPSHOT.matches);
+  renderNext();
   route();
   addEventListener('hashchange', route);
   refresh();
   setInterval(refresh, 5 * 60 * 1000);
+  setInterval(renderNext, 15 * 1000);
   // match times pass even when no new data arrives
   setInterval(function () { renderAdams(shown.matches); }, 60 * 1000);
 })();

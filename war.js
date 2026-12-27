@@ -108,6 +108,36 @@ function opponent(m, i, matches) {
   return feeder && feeder.p1 && feeder.p2 ? display(feeder.p1) + ' or ' + display(feeder.p2) : 'TBC';
 }
 
+// the next unplayed match with an Adam or the boss in it, and how to announce it.
+// It stays put until its result arrives, however late that is.
+function nextUp(matches, now) {
+  var due = matches.filter(function (m) { return !m.score && (findAdam(m.p1) || findAdam(m.p2)); }).map(function (m) {
+    var d = m.day.match(/(\d+) (\w+) (\d{4})/), start = kickOff(m);
+    return { m: m, start: start, at: start ? start.at : d ? Date.UTC(d[3], MONTHS.indexOf(d[2]), d[1], 23, 59) : Infinity };
+  }).sort(function (a, b) { return a.at - b.at; })[0];
+  if (!due) return null;
+  var m = due.m, i = findAdam(m.p1) ? 0 : 1;
+  var next = { label: 'Next up', who: display(i ? m.p2 : m.p1) + ' v ' + opponent(m, i, matches) };
+  if (!due.start) {
+    next.when = schedule(m);
+    return next;
+  }
+  // UK time is GMT throughout, so whole days since 1970 are UK days
+  var days = Math.floor(due.at / 864e5) - Math.floor(now / 864e5);
+  var day = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday' :
+    new Date(due.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  next.when = day + ' ' + due.start.text;
+  var wait = Math.ceil((due.at - now) / 6e4);
+  if (wait <= 0) {
+    // well past any match length, so it has surely finished and only the result is missing
+    next.label = wait < -180 ? 'Awaiting result' : 'Due on now';
+    next.on = true;
+  } else if (wait < 1440 && due.start.text.indexOf('about') === 0) {
+    next.count = 'in about ' + (wait >= 60 ? Math.floor(wait / 60) + 'h ' : '') + wait % 60 + 'm';
+  }
+  return next;
+}
+
 // where the Adam or the boss is up to: their latest match in the draw
 function position(person, matches) {
   var theirs = matches.filter(function (m) { return findAdam(m.p1) === person || findAdam(m.p2) === person; });
