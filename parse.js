@@ -3,6 +3,9 @@
 (function (root) {
   var SETS_TO_WIN = { '1': 3, '2': 3, '3': 4, '4': 4, QF: 5, SF: 6, F: 7 };
 
+  // minutes to allow for a match of each round before the next one in the same session starts
+  var MINUTES = { '1': 60, '2': 60, '3': 90, '4': 90, QF: 90, SF: 120, F: 0 };
+
   function parseSchedule(wikitext) {
     var start = wikitext.search(/^==\s*Schedule\s*==/m);
     var end = wikitext.search(/^==\s*Draw\s*==/m);
@@ -17,10 +20,10 @@
     var matches = [];
     text.split('{{hidden begin').slice(1).forEach(function (day) {
       var date = (day.match(/\|title=\s*([^}|\n]+)/) || [])[1];
-      var round = null, session = null;
+      var round = null, session = null, after = 0;
       day.split('{{hidden end')[0].split(/\n\|[-}+]/).forEach(function (row) {
         // a table's caption gives the session and its start time for the rows under it
-        if (row.indexOf('{|') >= 0) session = null;
+        if (row.indexOf('{|') >= 0) { session = null; after = 0; }
         var caption = row.match(/(afternoon|evening) session \((\d\d?:\d\d) GMT\)/i);
         if (caption) session = [caption[1].toLowerCase(), caption[2]];
 
@@ -55,7 +58,9 @@
           // anything short of a completed match (e.g. a live score) is not a result
           if (p1 && p2 && Math.max(a, b) === target && Math.min(a, b) < target) score = [a, b];
         }
-        matches.push({ n: number, round: round, date: date ? date.trim() : '', session: session, p1: p1, p2: p2, score: score });
+        matches.push({ n: number, round: round, date: date ? date.trim() : '', session: session, p1: p1, p2: p2, score: score, after: after });
+        // rows are listed in playing order
+        after += MINUTES[round];
       });
     });
     return matches;
@@ -147,7 +152,9 @@
       return dates.map(function (_, slot) {
         return {
           round: round, slot: slot, date: range(dates[0], dates[dates.length - 1]),
-          day: dates[dates.length - 1], session: shared ? shared.session : null, p1: '', p2: '', score: null
+          day: dates[dates.length - 1], session: shared ? shared.session : null, p1: '', p2: '', score: null,
+          // where it falls in the session is unknown until its players are listed, unless it is the only match
+          after: rows.length === 1 ? 0 : null
         };
       });
     });
@@ -181,6 +188,7 @@
         match.date = shortDate(m.date);
         match.day = m.date;
         match.session = m.session;
+        match.after = m.after;
         match.score = m.score && (swapped ? [m.score[1], m.score[0]] : m.score);
       });
     });

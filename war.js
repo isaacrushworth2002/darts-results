@@ -35,6 +35,26 @@ function display(name) {
 
 var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+// Session starts and playing order come from Wikipedia, so times follow by themselves.
+// KEPT BY HAND: sessions that start at a different time from the one in Wikipedia's tables.
+var STARTS = {
+  '2 January 2027 evening': '19:30',
+  '3 January 2027 evening': '20:00'
+};
+
+// the UK clock time of a match: exact for the first of a session, "about" for those after it
+function kickOff(m) {
+  var d = m.day.match(/(\d+) (\w+) (\d{4})/);
+  if (!d || !m.session) return null;
+  var t = (STARTS[d[1] + ' ' + d[2] + ' ' + d[3] + ' ' + m.session[0]] || m.session[1]).split(':');
+  var mins = t[0] * 60 + Number(t[1]), known = typeof m.after === 'number';
+  if (known && m.after) mins = Math.round((mins + m.after) / 30) * 30;
+  var h = Math.floor(mins / 60), min = mins % 60;
+  var clock = (h % 12 || 12) + (min ? '.' + (min < 10 ? '0' : '') + min : '') + (h < 12 ? 'am' : 'pm');
+  // UK time is GMT for the whole tournament, so this holds in any viewer's timezone
+  return { at: Date.UTC(d[3], MONTHS.indexOf(d[2]), d[1]) + mins * 6e4, text: (!known ? 'from ' : m.after ? 'about ' : '') + clock };
+}
+
 // never offers a time that has passed as if the match were still to come
 function schedule(m) {
   var d = m.day.match(/(\d+) (\w+) (\d{4})/);
@@ -42,8 +62,8 @@ function schedule(m) {
   var day = Date.UTC(d[3], MONTHS.indexOf(d[2]), d[1]), now = Date.now();
   var label = new Date(day).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }) + ' ' + d[1] + ' ' + d[2].slice(0, 3);
   if (m.session) {
-    var t = m.session[1].split(':');
-    if (now < day + (t[0] * 60 + Number(t[1])) * 6e4) return label + ', ' + m.session[0] + ' session';
+    var start = kickOff(m);
+    if (now < start.at) return label + ', ' + start.text;
     return now < day + 864e5 ? (m.session[0] === 'evening' ? 'Tonight' : 'Today') + ', no result yet' : 'Awaiting result';
   }
   return now < day + 864e5 ? (m.date.indexOf(' to ') < 0 ? label : m.date) + ', time TBC' : 'Awaiting result';
