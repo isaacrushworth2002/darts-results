@@ -100,7 +100,7 @@ var ADAMS = [
     name: 'Gian van Veen',
     nickname: 'Confused Adam',
     image: 'images/confused-adam.jpg',
-    zoom: 2, x: 30, y: 15,
+    zoom: 2.4, x: 60, y: 8,
     profile: [
       'CONFUSED ADAM.',
       'ADDED LAST YEAR AFTER ALL OTHER ADAMS FAILED',
@@ -162,7 +162,7 @@ var ADAMS = [
     name: 'Man Lok Leung',
     nickname: 'Asian Adam',
     image: 'images/asian-adam.jpg',
-    zoom: 1, x: 50, y: 0,
+    zoom: 1.1, x: 50, y: 20,
     profile: [
       'BLOND ON TOP, DARK UNDERNEATH, DANGEROUS THROUGHOUT',
       'NINE PDC ASIAN TOUR TITLES',
