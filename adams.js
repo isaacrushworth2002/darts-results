@@ -100,7 +100,7 @@ var ADAMS = [
     name: 'Gian van Veen',
     nickname: 'Confused Adam',
     image: 'images/confused-adam.jpg',
-    zoom: 1.8, x: 50, y: 20,
+    zoom: 2, x: 30, y: 15,
     profile: [
       'CONFUSED ADAM.',
       'ADDED LAST YEAR AFTER ALL OTHER ADAMS FAILED',
