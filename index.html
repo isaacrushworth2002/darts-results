@@ -136,6 +136,15 @@
   .none { font-family: var(--poster); text-transform: uppercase; text-align: center; font-size: 1.5rem; color: #fff; margin: auto; padding: 1rem 0; }
   .roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
   .tile { display: flex; flex-direction: column; min-width: 0; padding: 0 0 .3rem; font: inherit; font-size: .6875rem; line-height: 1.25; text-align: center; color: #fff; background: #241b47; border: 3px solid #8f7ee0; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s; }
+  /* remaining Adams: the photo continues behind a see-through purple caption */
+  .squad .roster:not(.wide) .tile { background-color: transparent; background-size: cover; background-position: center bottom; background-repeat: no-repeat; }
+  .squad .roster:not(.wide) .portrait { position: relative; z-index: 1; }
+  .squad .roster:not(.wide) .name, .squad .roster:not(.wide) .line { position: relative; z-index: 1; background: #241b47b3; text-shadow: 0 1px 2px #000; }
+  .squad .roster:not(.wide) .line:last-child { padding-bottom: .3rem; }
+  .squad .roster.wide .tile { position: relative; background-color: transparent; background-size: cover; background-position: center top; background-repeat: no-repeat; }
+  .squad .roster.wide .tile::before { content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent calc(var(--photo) - 1px), #241b47a3 calc(var(--photo) - 1px)); }
+  .squad .roster.wide .portrait, .squad .roster.wide .name, .squad .roster.wide .line { position: relative; z-index: 1; background: transparent; }
+  .squad .roster.wide .name, .squad .roster.wide .line { text-shadow: 0 1px 2px #000; }
   .tile:hover, .tile:focus-visible, .tile[aria-expanded="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 18px #ffd500aa; outline: none; transform: translateY(-3px); }
   .portrait { position: relative; display: block; overflow: hidden; height: 5.2rem; margin-bottom: .2rem; }
   .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
@@ -188,7 +197,7 @@
     /* tall upright cards: the name sits on the foot of the photo, leaving two tight lines under it */
     .squad .roster.named .tile { padding-bottom: .25rem; }
     .squad .roster.named .portrait { margin: 0; }
-    .squad .roster.named .name { position: relative; z-index: 1; margin-top: -2rem; padding-top: .5rem; font-size: 1.25rem; line-height: 1.5rem; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 8px #000; background: linear-gradient(#241b4700, #241b47); }
+    .squad .roster.named .name { position: relative; z-index: 1; margin-top: -2rem; padding-top: .5rem; font-size: 1.25rem; line-height: 1.5rem; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 8px #000; background: linear-gradient(#241b4700, #241b47b3); }
     .squad .roster.named .line { padding: 0 .2rem; line-height: .9375rem; white-space: nowrap; }
     .squad .roster.named .line.sub { line-height: .875rem; }
     .squad .portrait, .den .tile.boss .portrait { flex: 1 1 0; height: auto; min-height: 2.5rem; }
@@ -420,6 +429,7 @@
     img.alt = '';
     crop(img, adam);
     portrait.append(img);
+    if (adam.image && adam !== BOSS && !state.out) button.style.backgroundImage = 'url("' + adam.image + '")';
     if (adam === BOSS && !state.out && !state.champion) portrait.append(el('span', '', 'lock'));
     if (state.out) portrait.append(el('span', adam === BOSS && state.by ? 'Slain' : 'K.O.', 'stamp'));
     if (state.champion) portrait.append(el('span', 'Champion', 'stamp'));
