@@ -100,6 +100,10 @@ is a collage of those cut-outs (duotone, halftone and outlines added; faces and 
 unaltered) and is shared under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
+`prototypes/poster-quarterfinals/poster.jpg` uses the Adam and Skinny Adam cut-outs (duotone
+and outlines added) and the photos of the twelve other Adams (cropped, greyscale), and is shared
+under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 The cut-outs in `prototypes/stickers/cut/` are also made from the photos above (background and
 stray backdrop lettering removed, cropped and repositioned, white and dark sticker edges added,
 saved as WebP; faces and bodies unaltered), with the same authors. Those made from CC BY-SA
