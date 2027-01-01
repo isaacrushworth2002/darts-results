@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>QUARTER-FINALS! ONLY 2 ADAMS REMAIN</title>
+<style>
+@font-face { font-family: Anton; src: url(../../fonts/Anton-Regular.ttf); }
+html, body { margin: 0; background: #0b0718; }
+#poster { position: relative; width: 1000px; height: 1500px; overflow: hidden; background: radial-gradient(ellipse 760px 620px at 50% 560px, #3b1d6e, #0b0718); font-family: Anton, Impact, sans-serif; color: #fff3d6; text-align: center; text-transform: uppercase; line-height: 1.15; }
+#poster div, #poster h1, #poster h2 { position: absolute; margin: 0; font-weight: 400; }
+#rays { position: absolute; left: 0; top: 0; }
+.kicker { top: 16px; width: 100%; font-size: 26px; letter-spacing: 4px; }
+h1 { top: 48px; width: 100%; font-size: 154px; line-height: 1.16; color: #ffd500; text-shadow: 7px 7px 0 #e0142f; white-space: nowrap; }
+h2 { top: 222px; width: 100%; font-size: 74px; letter-spacing: 3px; text-shadow: 5px 5px 0 #000; white-space: nowrap; }
+.spot { left: 100px; top: 310px; width: 800px; height: 640px; background: linear-gradient(#fff3d6a6, #ffd50030 80%, #ffd50000); clip-path: polygon(43% 0, 57% 0, 90% 100%, 10% 100%); filter: blur(5px); }
+.halo { left: 228px; top: 337px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(#fff3d6 0, #ffd500cc 35%, #ffd50000 70%); }
+#crown { position: absolute; left: 416px; top: 314px; width: 150px; height: 88px; filter: drop-shadow(5px 5px 0 #000); z-index: 2; }
+.main { left: 0; width: 1000px; top: 386px; height: 530px; display: flex; justify-content: center; }
+.hero { filter: url(#gold) drop-shadow(5px 0 0 #fff3d6) drop-shadow(-5px 0 0 #fff3d6) drop-shadow(0 -5px 0 #fff3d6) drop-shadow(0 0 30px #ffd500); }
+.main img { height: 100%; }
+.champ { left: 26px; top: 400px; width: 252px; padding: 10px 0 14px; background: #e0142f; border: 5px solid #ffd500; color: #fff; font-size: 40px; line-height: 1.12; transform: rotate(-6deg); box-shadow: 7px 7px 0 #000; }
+.champ b { display: block; font-weight: 400; font-size: 76px; color: #ffd500; }
+.orig { left: 24px; width: 260px; top: 652px; font-size: 27px; line-height: 1.32; letter-spacing: 1px; text-shadow: 3px 3px 0 #000; }
+.orig b { display: block; font-weight: 400; font-size: 43px; color: #ffd500; }
+.side { right: 18px; top: 520px; width: 236px; }
+#poster .side div { position: static; }
+.side .label { font-size: 24px; letter-spacing: 2px; color: #cdbdf0; }
+.side img { display: block; height: 238px; margin: 10px auto 0; }
+#poster .side .name { position: relative; background: #ffd500; color: #0b0718; font-size: 39px; margin-top: -14px; padding-bottom: 3px; transform: rotate(3deg); box-shadow: 5px 5px 0 #000; }
+#poster .side .sub { font-size: 20px; letter-spacing: 1px; margin-top: 18px; }
+#poster .side .foe { font-size: 27px; margin-top: 4px; }
+.foe b { font-weight: 400; color: #ff4a5c; }
+.title { left: 50%; top: 834px; transform: translateX(-50%) rotate(-2deg); background: #ffd500; color: #0b0718; font-size: 142px; line-height: 1.14; padding: 0 46px; box-shadow: 10px 10px 0 #e0142f; letter-spacing: 6px; z-index: 2; }
+.mainfoe { top: 1010px; width: 100%; font-size: 36px; letter-spacing: 2px; }
+.date { top: 1064px; left: 40px; right: 40px; padding: 2px 0 5px; border: solid #ffd500; border-width: 3px 0; font-size: 31px; letter-spacing: 6px; color: #ffd500; }
+.memorial { top: 1119px; width: 100%; font-size: 24px; letter-spacing: 4px; color: #cdbdf0; }
+#fallen { left: 26px; right: 26px; top: 1156px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 10px; }
+#poster #fallen div { position: static; }
+#fallen .frame { width: 94px; height: 94px; margin: 0 auto; overflow: hidden; border: 3px solid #8f84ad; border-radius: 47px 47px 6px 6px; }
+#fallen img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(.9); }
+#fallen .who { font-size: 15.5px; line-height: 1.2; margin-top: 5px; white-space: nowrap; letter-spacing: .2px; }
+#poster #fallen .actual .frame { border-color: #e0142f; box-shadow: 0 0 18px #e0142f; }
+#fallen .actual .who { color: #ff4a5c; }
+.irony { top: 1416px; width: 100%; font-size: 21px; letter-spacing: 1.5px; color: #ff4a5c; }
+.boss { top: 1450px; width: 100%; font-size: 29px; letter-spacing: 1px; color: #ffd500; }
+</style>
+</head>
+<body>
+<div id="poster">
+<svg width="0" height="0" style="position:absolute">
+  <filter id="gold" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1 0.45 0.95 1"/><feFuncG type="table" tableValues="0.04 0.25 0.72 0.96"/><feFuncB type="table" tableValues="0.22 0.36 0.4 0.82"/></feComponentTransfer></filter>
+</svg>
+<svg id="rays" width="1000" height="1500" viewBox="0 0 1000 1500" fill="#ffd500" opacity=".07"></svg>
+
+<div class="kicker">It started as one joke. Look at us now.</div>
+<h1>Quarter-finals!</h1>
+<h2>Only 2 Adams remain</h2>
+
+<div class="spot"></div>
+<div class="halo"></div>
+<svg id="crown" viewBox="0 0 150 88" fill="#ffd500" stroke="#0b0718" stroke-width="4" stroke-linejoin="round"><path d="M8 84 L3 18 L42 48 L75 4 L108 48 L147 18 L142 84 Z"/><circle cx="75" cy="62" r="10" fill="#e0142f"/><circle cx="38" cy="66" r="6" fill="#fff3d6"/><circle cx="112" cy="66" r="6" fill="#fff3d6"/></svg>
+<div class="main"><img class="hero" src="../poster/cut/adam.webp" alt=""></div>
+
+<div class="champ">The<br>People's<b>Champ</b></div>
+<div class="orig"><b>The original.</b>No nickname.<br>No adjective.<br>No notes.<br>Just pure Adam.</div>
+<div class="side">
+  <div class="label">Second in command</div>
+  <img class="hero" src="../poster/cut/skinny-adam.webp" alt="">
+  <div class="name">Skinny Adam</div>
+  <div class="sub">Loyal deputy. Fully Adam.</div>
+  <div class="foe"><b>v</b> Andrew Gilding</div>
+</div>
+
+<div class="title">ADAM</div>
+<div class="mainfoe">The one. The only. The reason we're here. <b style="font-weight:400;color:#ff4a5c">v</b> Ross Smith</div>
+<div class="date">Friday 1 January &bull; Ally Pally</div>
+<div class="memorial">In loving memory of the fallen twelve</div>
+<div id="fallen"></div>
+<div class="irony">Breaking: the only player actually called Adam has fallen</div>
+<div class="boss">Final Boss, be very afraid. Adam is coming.</div>
+</div>
+<script src="../../adams.js"></script>
+<script>
+(function () {
+  var rays = document.getElementById('rays');
+  for (var a = 0; a < 360; a += 15) {
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M500 600 L2000 545 L2000 655 Z');
+    p.setAttribute('transform', 'rotate(' + a + ' 500 600)');
+    rays.append(p);
+  }
+  // names, photos and crops come from adams.js, in this order
+  ['OG Adam', 'Crack Head Adam', 'Spicy Adam', 'Jake Adam Love Child', 'Moustache Adam', 'Actual Adam',
+    'Bald Adam', 'Confused Adam', 'Asian Adam', 'Female Adam', 'Scouse Adam', 'Ginger Adam'].forEach(function (nickname) {
+    var adam = ADAMS.find(function (x) { return x.nickname === nickname; });
+    var tile = document.createElement('div'), frame = document.createElement('div'), img = document.createElement('img'),
+      who = document.createElement('div');
+    if (nickname === 'Actual Adam') tile.className = 'actual';
+    frame.className = 'frame';
+    img.src = '../../' + adam.image;
+    img.alt = '';
+    img.style.objectPosition = img.style.transformOrigin = adam.x + '% ' + adam.y + '%';
+    img.style.transform = 'scale(' + adam.zoom + ')';
+    frame.append(img);
+    who.className = 'who';
+    who.textContent = nickname;
+    tile.append(frame, who);
+    document.getElementById('fallen').append(tile);
+  });
+})();
+</script>
+</body>
+</html>

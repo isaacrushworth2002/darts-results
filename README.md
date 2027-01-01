@@ -16,4 +16,5 @@ Match data is from Wikipedia contributors, under
 
 `prototypes/` holds design ideas that are not linked from the site: `poster/`, `arcade/`
 and `news/`. They use the same data and `war.js` logic as the site, plus
-`prototypes/common.js`. The poster is laid out in `prototypes/poster/poster.html`.
+`prototypes/common.js`. The posters are laid out in `prototypes/poster/poster.html`
+and `prototypes/poster-quarterfinals/poster.html` (quarter-finals edition).
